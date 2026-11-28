@@ -181,9 +181,9 @@ async function unseal(sealed, secret) {
 }
 
 /* ---- hearts leaderboard: one list in KV, for a few hundred people at most.
-   A heart count can only grow by so much a day (the app gives a few dozen on a busy day), so a faked jump is
+   A heart count can only grow by so much a day (an active reader earns several hundred on a busy day), so a faked jump is
    cut down to what was possible since the last time. ---- */
-const PER_DAY = 300,
+const PER_DAY = 1000,
   FIRST_MAX = 20000;
 const BAD = /(fuck|shit|bitch|cunt|dick|cock|pussy|nigg|fag|whore|slut|rape|nazi|hitler|putain|salope|pute|connard|connasse|enculé|encule|tabarn|câlisse|calisse|ostie|criss|merde|pd\b)/i;
 async function board(kv, b) {
