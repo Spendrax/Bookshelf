@@ -380,7 +380,8 @@ body.restwalls #roomv.away .leaf i {
   top: 0;
   left: 0;
   width: 100%;
-  height: 100vh;
+  /* the wall's own height, not 100vh: 100vh is taller than the screen while the browser bar shows, which let you scroll past the floor */
+  height: 100%;
   margin: 0;
 }
 /* the leaves fall in front of everything in the room, and the clock's second hand ticks once a second: this way the clock, the thermometer and the bowls are drawn together with the wall instead of as separate pieces the phone could drop while scrolling */
