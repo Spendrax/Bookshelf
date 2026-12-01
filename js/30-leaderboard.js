@@ -34,23 +34,35 @@
       });
       if (!r.ok) throw new Error('http ' + r.status);
       const d = await r.json();
+      put({ down: 0 });
       if (d.error) return d;
       put({
         id,
         on: join,
         last: Date.now(),
         sent: +goals.hearts || 0,
-        data: { top: d.top, rank: d.rank, count: d.count },
+        data: { top: d.top, week: d.week || [], rank: d.rank, count: d.count },
       });
       podium(d.rank);
       return d;
     } catch (e) {
+      /* remembered so the card can say the list is an old one */
+      put({ down: Date.now() });
       return { error: 'offline' };
     } finally {
       busy = false;
     }
   }
   const redraw = () => view === 'goals' && renderGoals();
+  /* your place on the board travels with your backup, so a new phone or a cleared browser keeps your nickname */
+  window.lbKeep = () => {
+    const s = get();
+    return s.id ? { id: s.id, name: s.name || '', on: !!s.on } : null;
+  };
+  window.lbRestore = (b) => {
+    if (b && typeof b.id === 'string' && /^[a-z0-9]{24,40}$/.test(b.id) && !get().id)
+      put({ id: b.id, name: String(b.name || '').slice(0, 20), on: !!b.on, last: 0 });
+  };
   /* reaching the top 3 (or a better place in it) for the first time: a medal, a cheer from the animal, a badge */
   const MEDAL = ['', '🥇', '🥈', '🥉'];
   function podium(rank) {
@@ -134,8 +146,25 @@
         sec.append(b);
       } else {
         const d = s.data || {},
-          ol = el('ol');
-        (d.top || []).forEach((x, i) => {
+          ol = el('ol'),
+          wk = s.tab === 'week',
+          rows = (wk ? d.week : d.top) || [];
+        /* all time, or only the hearts earned since Monday: new readers can reach the podium too */
+        const tabs = el('div', 'lbtabs');
+        [
+          ['all', L('All time')],
+          ['week', L('This week')],
+        ].forEach(([k, t]) => {
+          const tb = el('button', 'lbtab' + ((s.tab || 'all') === k ? ' on' : ''), t);
+          tb.type = 'button';
+          tb.onclick = () => {
+            put({ tab: k });
+            redraw();
+          };
+          tabs.append(tb);
+        });
+        sec.append(tabs);
+        rows.forEach((x, i) => {
           const li = el('li', (x.me ? 'me ' : '') + (i < 3 ? 'pod' : ''));
           li.append(
             el('span', '', (MEDAL[i + 1] ? MEDAL[i + 1] + ' ' : '') + String(x.n)),
@@ -143,15 +172,16 @@
           );
           ol.append(li);
         });
-        if ((d.top || []).length) sec.append(ol);
-        else sec.append(el('p', 'sub', L('Loading…')));
-        if (d.rank && d.rank > 20)
+        if (rows.length) sec.append(ol);
+        else sec.append(el('p', 'sub', wk && d.top ? L('No hearts earned this week yet.') : L('Loading…')));
+        if (s.down)
+          sec.append(el('p', 'sub lbdown', '⚠ ' + L('The leaderboard isn’t answering right now: this is the last list it sent.')));
+        if (!wk && d.rank && d.rank > 20)
           sec.append(el('p', 'sub', L('You are #{r} of {n}', { r: d.rank, n: d.count })));
         const b = el('button', 'lbleave', L('Leave the leaderboard'));
         b.type = 'button';
         b.onclick = leave;
         sec.append(b);
-        /* refreshed every three hours, or right away the first time */
         /* fresh when you look: at most every 15 minutes, or 2 minutes after your hearts changed (a few writes a day each) */
         const age = Date.now() - (s.last || 0);
         if (age > 15 * 6e4 || (age > 2 * 6e4 && s.sent !== (+goals.hearts || 0)))

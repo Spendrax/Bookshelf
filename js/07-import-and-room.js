@@ -194,6 +194,7 @@ async function importFile(file) {
     books = fixBooks(bk);
     if (!Array.isArray(d)) {
       if (d.marks && window.marksPut) marksPut(d.marks);
+      if (d.lb && window.lbRestore) lbRestore(d.lb);
       if (Array.isArray(d.sessions)) {
         sessions = d.sessions;
         saveSessions();

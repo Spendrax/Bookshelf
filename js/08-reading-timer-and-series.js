@@ -111,7 +111,13 @@ function streakCard() {
     inf = streakInfo(),
     row = el('div', 'streak');
   if (!sessions.length && !inf.n) {
-    c.append(el('p', 'stempty', L("No reading sessions yet. Start one from a book you're reading.")));
+    c.append(
+      el(
+        'p',
+        'stempty',
+        partnerCopy.on ? L('No reading sessions yet.') : L("No reading sessions yet. Start one from a book you're reading."),
+      ),
+    );
   } else {
     row.append(el('div', 'fl', L('🔥 {n}-day streak', { n: inf.n })));
     const sub = el('div', 'sub');
@@ -119,7 +125,7 @@ function streakCard() {
       el('span', '', L('Today: {m} min', { m: inf.today })),
       el('span', '', L('This week: {m} min', { m: inf.week })),
     );
-    if (!inf.readToday && inf.n) sub.append(el('span', '', L('Read today to keep your streak going.')));
+    if (!inf.readToday && inf.n) sub.append(el('span', 'mine', L('Read today to keep your streak going.')));
     row.append(sub);
     c.append(row);
     const wk = el('div', 'week'),

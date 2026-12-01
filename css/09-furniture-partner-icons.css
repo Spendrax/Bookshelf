@@ -420,3 +420,30 @@ svg.ic circle:not(.f) {
 .lboard li.pod:first-child {
   font-size: 16px;
 }
+
+/* leaderboard: all time / this week */
+.lbtabs {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.lbtab {
+  border: 1px solid var(--line);
+  background: none;
+  color: inherit;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 13px;
+  opacity: 0.7;
+  cursor: pointer;
+}
+.lbtab.on {
+  opacity: 1;
+  background: var(--acc);
+  border-color: var(--acc);
+  color: #fff;
+}
+.lboard .lbdown {
+  font-size: 13px;
+  opacity: 0.8;
+}

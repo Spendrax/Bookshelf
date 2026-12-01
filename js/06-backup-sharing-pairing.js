@@ -40,6 +40,7 @@ const backupJson = () =>
     lang,
     sessions,
     marks: window.marksGet ? marksGet() : {},
+    lb: window.lbKeep ? lbKeep() : null,
   });
 async function exportBackup() {
   const name = 'bookshelf-backup-' + today() + '.json',
@@ -327,6 +328,8 @@ const shareJson = () =>
       ? {
           /* books recommended to the partner */
           recs: typeof myRecs === 'function' ? myRecs().slice(-20) : [],
+          /* notes left at a page, shown to them when they get there */
+          pnotes: typeof pnotesMine === 'function' ? pnotesMine() : [],
           goals,
           sessions: sessions.slice(-600),
           look: {
@@ -575,7 +578,13 @@ function partnerCopy(fn, src, dest) {
       '#backroom,#backroom2,#yrbtn,.catw,.friend,.pname,.psay,.bub,.hcount,.tricks,.land,.heart',
     ).forEach((e) => e.remove());
     c.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id'));
-    c.querySelectorAll('button,input,select,textarea,a').forEach((e) => {
+    /* only what tells you about them stays: their buttons, forms and tips meant for the owner go */
+    c.querySelectorAll('.gset').forEach((e) => e.replaceWith(el('p', 'stempty', L('No goal set yet.'))));
+    c.querySelectorAll('.qbar').forEach((e) => e.closest('.card').remove());
+    c.querySelectorAll('.mine,button:not(.badge):not(.qnote),input,select,textarea').forEach((e) => e.remove());
+    /* a card left with just its title had only buttons in it */
+    c.querySelectorAll('.card').forEach((e) => e.children.length < 2 && e.remove());
+    c.querySelectorAll('a,.badge,.qnote').forEach((e) => {
       e.tabIndex = -1;
       e.disabled = true;
     });

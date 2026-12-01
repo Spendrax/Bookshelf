@@ -990,6 +990,7 @@ async function safeOpen() {
         saveSessions();
       }
       if (d.marks && window.marksPut) marksPut(d.marks);
+      if (d.lb && window.lbRestore) lbRestore(d.lb);
       if (d.look && typeof d.look === 'object') {
         look = d.look;
         try {

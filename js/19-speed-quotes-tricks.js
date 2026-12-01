@@ -424,7 +424,7 @@ const heartsNow = () => +goals.hearts || 0;
         '',
         name() ? L('given to you by {name}', { name: name() }) : L('given to you by your animal'),
       ),
-      el('span', '', L('Pet it, tap it and read together to get more.')),
+      el('span', 'mine', L('Pet it, tap it and read together to get more.')),
     );
     const next = STEPS.find((s) => s > n);
     if (next) sub.append(el('span', '', L('Next milestone: {n}', { n: nf(next) })));

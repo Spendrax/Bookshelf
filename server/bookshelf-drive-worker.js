@@ -211,7 +211,11 @@ async function board(kv, b) {
         was = i >= 0 ? list[i] : null,
         days = was ? (now - was.t) / 864e5 : 0,
         h = was ? Math.min(want, was.h + Math.ceil(PER_DAY * Math.max(days, 0.25))) : Math.min(want, FIRST_MAX);
-      const row = { id, n: name, h: Math.max(h, was ? was.h : 0), t: now };
+      /* the weekly board counts hearts earned since your first visit this week (weeks start Monday, UTC) */
+      const hh = Math.max(h, was ? was.h : 0),
+        wk = week(now),
+        wb = was && was.w === wk ? was.wb : was ? was.h : hh;
+      const row = { id, n: name, h: hh, t: now, w: wk, wb };
       if (i >= 0) list[i] = row;
       else list.push(row);
       list.sort((a, c) => c.h - a.h);
@@ -219,12 +223,22 @@ async function board(kv, b) {
       await kv.put('board', JSON.stringify(list));
     }
   }
-  const at = id ? list.findIndex((x) => x.id === id) : -1;
+  const at = id ? list.findIndex((x) => x.id === id) : -1,
+    wk = week(now);
+  const weekTop = list
+    .reduce((a, x) => (x.w === wk && x.h > x.wb ? a.concat({ n: x.n, h: x.h - x.wb, me: x.id === id || undefined }) : a), [])
+    .sort((a, c) => c.h - a.h)
+    .slice(0, 10);
   return {
     top: list.slice(0, 20).map((x) => ({ n: x.n, h: x.h, me: x.id === id || undefined })),
+    week: weekTop,
     rank: at >= 0 ? at + 1 : null,
     hearts: at >= 0 ? list[at].h : null,
     count: list.length,
     error,
   };
+}
+/* the number of the week, counted in Mondays since 1970 (UTC) */
+function week(t) {
+  return Math.floor((t / 864e5 + 3) / 7);
 }

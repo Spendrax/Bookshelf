@@ -1,0 +1,91 @@
+/* ---------- December additions: weekly pages, loans, streak freeze, photo quotes, growing animal, page notes ---------- */
+
+/* pages each week (js/31-weekly-pages.js): taller bars with the number on top */
+.week.wkpages {
+  height: 100px;
+}
+.week.wkpages b {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ink, inherit);
+}
+
+/* a borrowed book's due date on its card (js/32-loans.js) */
+.bvdue.soon {
+  color: #e08a2e;
+  font-weight: 600;
+}
+
+/* quote from a photo (js/34-photo-quote.js) */
+.qphoto {
+  align-self: flex-start;
+  margin: 2px 0 6px;
+}
+
+/* the animal grows with hearts (js/35-animal-grows.js); its size is read when it's placed, like the young one */
+.catw.big1 {
+  width: 56px;
+}
+.catw.big2 {
+  width: 60px;
+}
+.catw.big3 {
+  width: 64px;
+}
+/* a soft golden glow on the floor under it: a still picture, so nothing is redrawn while it moves */
+.catw.big3::before {
+  content: '';
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  bottom: -6px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 208, 100, 0.45), transparent);
+  pointer-events: none;
+  z-index: -1;
+}
+/* its mood: a small mark above its head, like the hungry bubble */
+.mbub {
+  position: absolute;
+  left: -6px;
+  bottom: 86%;
+  font-size: 12px;
+  font-style: normal;
+  color: #e0607a;
+  scale: var(--dir, 1) 1;
+  translate: 0 var(--by);
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+.catw.glad .mbub,
+.catw.drowsy .mbub {
+  opacity: 0.9;
+  animation: bubbob 2.6s ease-in-out infinite;
+}
+/* while it eats, sleeps, is carried or is in a trick, the mood mark steps aside */
+.catw.waiting .mbub,
+.catw.sleeping .mbub,
+.catw.ghost .mbub,
+.catw.dragging .mbub {
+  opacity: 0;
+  animation: none;
+}
+/* sleepy eyes when you haven't read for a while */
+.catw.drowsy:not(.sleeping):not(.purr) .cat .eye {
+  animation: none;
+  transform: scaleY(0.45);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* notes from your partner at a page (js/36-page-notes.js) */
+.pnotes .pnote {
+  margin: 6px 0;
+  line-height: 1.45;
+}
+.pnotes .pnote small {
+  opacity: 0.7;
+  margin-right: 4px;
+}
