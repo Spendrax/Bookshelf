@@ -59,8 +59,7 @@
   transition: opacity 0.4s;
   pointer-events: none;
 }
-.catw.glad .mbub,
-.catw.drowsy .mbub {
+.catw.glad .mbub {
   opacity: 0.9;
   animation: bubbob 2.6s ease-in-out infinite;
 }

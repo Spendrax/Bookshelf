@@ -714,7 +714,7 @@ function renderPartner() {
     plant = pick('plant', lk.plant);
   if (pl) pl.innerHTML = (plant && PLANTS[plant[0]]) || '';
   /* the shelves are emptied here and filled with their books once the wall can be measured */
-  const ZID = { reading: 'reading', read: 'shelf', want: 'want', dnf: 'dnfbox' };
+  const ZID = { reading: 'reading', read: 'shelf', want: 'want', hold: 'hold', dnf: 'dnfbox' };
   Object.entries(ZID).forEach(([z, id]) => {
     const c = room.querySelector('#' + id);
     if (c) {
@@ -777,7 +777,7 @@ function pFill(bks, tries = 0) {
   books = bks;
   ZS = {};
   try {
-    ['reading', 'want', 'read', 'dnf'].forEach((z) => {
+    ['reading', 'want', 'hold', 'read', 'dnf'].forEach((z) => {
       try {
         renderZone(z);
       } catch (e) {}
@@ -1461,6 +1461,7 @@ async function friendOpen(id) {
     ['reading', 'Currently reading'],
     ['read', 'Read'],
     ['want', 'Want to read'],
+    ['hold', 'On hold'],
     ['dnf', "Didn't finish"],
   ].forEach(([z, lab]) => {
     const list = d.books.filter((b) => b && b.status === z && b.title);

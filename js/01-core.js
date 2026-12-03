@@ -441,6 +441,8 @@ const ZONES = {
   dnf: ['dnfbox', 'Books you gave up on go in this crate.'],
   read: ['shelf', 'Books you’ve finished go here.'],
   want: ['want', 'Books you want to read go here.'],
+  /* paused books: started, not given up on */
+  hold: ['hold', 'Books you paused go here.'],
   reading: ['reading', 'Nothing on the go. Drag a book here to start it.'],
 };
 /* a shelf is only rebuilt when something on it changed: with a few hundred books, rebuilding all four after every change was slow */
@@ -552,7 +554,7 @@ function render() {
     computeSeriesH();
   } catch (e) {}
   migrate();
-  ['reading', 'want', 'read', 'dnf'].forEach(renderZone);
+  ['reading', 'want', 'hold', 'read', 'dnf'].forEach(renderZone);
   drawTagBar();
   applyFilter();
   try {
@@ -574,6 +576,7 @@ function render() {
   if (ty) parts[0] += ' ' + L('({n} this year)', { n: ty });
   if (n('reading')) parts.push(L('{n} reading', { n: n('reading') }));
   if (n('want')) parts.push(L('{n} to read', { n: n('want') }));
+  if (n('hold')) parts.push(L('{n} on hold', { n: n('hold') }));
   if (n('dnf')) parts.push(L('{n} not finished', { n: n('dnf') }));
   $('count').textContent = books.length
     ? parts.join(' · ') + (books.length > 1 ? ' \u00b7 ' + L('drag books between shelves') : '')
@@ -601,7 +604,9 @@ function pv() {
         ($('finished').value ? '\n' + L('Finished {d}', { d: fmtDate($('finished').value) }) : '')
       : fStatus === 'dnf'
         ? L("Didn't finish")
-        : fStatus === 'reading'
+        : fStatus === 'hold'
+          ? L('On hold')
+          : fStatus === 'reading'
           ? +$('pages').value
             ? L('p. {p} / {n}', { p: +$('page').value || 0, n: $('pages').value })
             : L('Reading')
@@ -710,7 +715,7 @@ function setFormStatus(s, auto) {
   });
   $('wishL').hidden = s !== 'want';
   $('ratingL').hidden = s !== 'read';
-  $('progL').hidden = s !== 'reading' && s !== 'dnf';
+  $('progL').hidden = s !== 'reading' && s !== 'dnf' && s !== 'hold';
   $('rereadL').hidden = !(cur && s === 'read' && st(cur) === 'read');
   $('startread').hidden = !(cur && s === 'reading');
   $('datesL').hidden = s === 'want';

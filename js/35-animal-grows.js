@@ -1,6 +1,6 @@
 /* ---------- the animal grows with your hearts, and its mood follows your reading.
    Size: a bit bigger at 5,000, 10,000 and 25,000 hearts (a soft golden glow at the last one).
-   Mood: a little ♥ above it on days you read; sleepy eyes and 💤 after 3 days without reading. ---------- */
+   Mood: a little ♥ above it on days you read; sleepy eyes after 3 days without reading (no 💤 mark: that read as asleep). ---------- */
 {
   const SIZES = [
     [25000, 'big3'],
@@ -10,13 +10,23 @@
   const mood = el('i', 'mbub');
   catw.append(mood);
 
-  /* days since you last read (a timed session or a finished book) */
+  /* days since you last read: a timed session, a page you logged on a book, or a book you finished */
   function daysAway() {
-    const last = sessions.reduce((m, x) => Math.max(m, +x.start || 0), 0),
-      fin = allReads().reduce((m, b) => (b.finished && b.finished > m ? b.finished : m), '');
-    const t = Math.max(last, fin ? new Date(fin + 'T12:00:00').getTime() : 0);
-    if (!t) return -1;
-    return Math.floor((new Date(today() + 'T12:00:00') - new Date(dayOf(t) + 'T12:00:00')) / 864e5);
+    let day = sessions.reduce((m, x) => {
+      const d = x.start ? dayOf(+x.start) : '';
+      return d > m ? d : m;
+    }, '');
+    books.forEach((b) => {
+      if (b.finished && b.finished > day) day = b.finished;
+      (b.journal || []).forEach((e) => {
+        if (e && e.d > day) day = e.d;
+      });
+    });
+    allReads().forEach((b) => {
+      if (b.finished && b.finished > day) day = b.finished;
+    });
+    if (!day) return -1;
+    return Math.round((new Date(today() + 'T12:00:00') - new Date(day + 'T12:00:00')) / 864e5);
   }
 
   function update() {
@@ -28,7 +38,7 @@
     const d = daysAway();
     catw.classList.toggle('drowsy', d >= 3);
     catw.classList.toggle('glad', d === 0);
-    mood.textContent = d >= 3 ? '💤' : d === 0 ? '♥' : '';
+    mood.textContent = d === 0 ? '♥' : '';
   }
   window.animalMood = update;
 

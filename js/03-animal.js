@@ -1270,6 +1270,10 @@ function moveTo(b, z) {
     b.finished = '';
     return L("Moved to Didn't finish.");
   }
+  if (z === 'hold') {
+    b.finished = '';
+    return L('On hold. Your page is kept for when you come back to it.');
+  }
   if (z === 'read') {
     if (!b.finished) b.finished = today();
     const sm = seriesMsg(b);
