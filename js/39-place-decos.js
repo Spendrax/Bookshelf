@@ -110,17 +110,45 @@
       dy: e.clientY - r.bottom,
       x0: e.clientX,
       y0: e.clientY,
+      cx: e.clientX,
+      cy: e.clientY,
+      top0: RV.scrollTop,
     };
+    requestAnimationFrame(dcEdge);
     s.setPointerCapture(e.pointerId);
     s.classList.add('dragging');
     s.addEventListener('pointermove', dcMove);
     s.addEventListener('pointerup', dcDrop);
     s.addEventListener('pointercancel', dcDrop);
   };
+  /* it stays under your finger, even while the room scrolls under it */
+  const dcFollow = function () {
+    const d = drag;
+    d.s.style.translate = `${d.cx - d.x0}px ${d.cy - d.y0 + RV.scrollTop - d.top0}px`;
+    d.s.classList.toggle('bin', d.cy > $('lov').querySelector('.pnl').getBoundingClientRect().top);
+  };
   const dcMove = function (e) {
     if (!drag) return;
-    drag.s.style.translate = `${e.clientX - drag.x0}px ${e.clientY - drag.y0}px`;
-    drag.s.classList.toggle('bin', e.clientY > $('lov').querySelector('.pnl').getBoundingClientRect().top);
+    drag.cx = e.clientX;
+    drag.cy = e.clientY;
+    dcFollow();
+  };
+  /* the view follows what you carry: near the top of the screen the room scrolls up, just above the drawer it
+     scrolls down (further down, over the drawer itself, is where you let go to take a decoration away) */
+  const dcEdge = function () {
+    if (!drag) return;
+    const bottom = $('lov').querySelector('.pnl').getBoundingClientRect().top,
+      y = drag.cy,
+      band = 70;
+    let v = 0;
+    if (y < band) v = -Math.ceil(((band - y) / band) * 14);
+    else if (y > bottom - band && y < bottom) v = Math.ceil(((y - (bottom - band)) / band) * 14);
+    if (v) {
+      const before = RV.scrollTop;
+      RV.scrollTop += v;
+      if (RV.scrollTop !== before) dcFollow();
+    }
+    requestAnimationFrame(dcEdge);
   };
   const dcDrop = function (e) {
     if (!drag) return;
