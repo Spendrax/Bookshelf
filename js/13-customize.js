@@ -157,6 +157,22 @@ const CZ_TABS = [
   ['more', 'More', ['_lang', '_text', 'sound', '_backup', '_remind', '_btns']],
 ];
 const CZ_AT = {
+  theme: '.window',
+  wall: '.window',
+  nightroom: '.window',
+  casest: '.scene>.case:not(.small)',
+  dnfbox: '#dnfcase',
+  _wx: '#therm',
+  /* everything about your animal goes to it; everything about the second animal goes to that one */
+  _name: '#catw',
+  _wear: '#catw',
+  _dragon: '#catw',
+  _spirit: '#catw',
+  _form: '#catw',
+  petmove: '#catw',
+  _fname: '#friend',
+  _fcoat: '#friend',
+  _facc: '#friend',
   floor: '.floor',
   window: '.window',
   view: '.window',
@@ -178,8 +194,15 @@ const CZ_AT = {
 };
 /* show what was just changed: bring it into the part of the room that is still visible above the drawer */
 function czShow(k) {
-  const q = CZ_AT[k],
-    e = q && document.querySelector(q);
+  const q = CZ_AT[k];
+  /* your animal may be on the Goals or Stats wall: bring it into the room first, then look at it */
+  if (q === '#catw' && view === 'room' && !RV.contains(catw)) {
+    try {
+      moveCat(true);
+    } catch (e) {}
+    if (RV.contains(catw)) return setTimeout(() => czShow(k), 80);
+  }
+  const e = q && document.querySelector(q);
   if (!e || view !== 'room' || !RV.contains(e)) return;
   const r = e.getBoundingClientRect();
   if (!r.width && !r.height) return;
@@ -416,6 +439,8 @@ buildPanel = function () {
         if (czTab !== id) {
           czTab = id;
           buildPanel();
+          /* the room turns to what this tab changes: the animal, the bookcase, the clock… */
+          setTimeout(() => czShow({ room: 'window', furn: 'wood', pet: 'pet', clock: 'clock' }[id]), 60);
         }
       };
       tabs.append(b);
@@ -510,6 +535,7 @@ buildPanel = function () {
       ni.maxLength = 20;
       ni.autocomplete = 'off';
       ni.value = look.petName || '';
+      ni.onfocus = () => czShow('_name');
       ni.oninput = () => {
         look.petName = ni.value.slice(0, 20);
         czSaveLook();
@@ -577,6 +603,7 @@ buildPanel = function () {
         ni.maxLength = 20;
         ni.autocomplete = 'off';
         ni.value = look._fname || '';
+        ni.onfocus = () => czShow('_fname');
         ni.oninput = () => {
           look._fname = ni.value.slice(0, 20);
           czSaveLook();

@@ -381,18 +381,25 @@ const heartsNow = () => +goals.hearts || 0;
     if (learnt)
       setTimeout(
         () =>
-          toast(
-            L('🎓 New trick learned: {t}! Hold your finger on {name} to try it.', {
-              t: L(learnt),
-              name: name() || L('your animal'),
-            }),
-          ),
+          unlockPop('🎓 ' + L('A new trick!'), [
+            [
+              L(learnt),
+              L('You reached {n} hearts.', { n: nf(TRICKNEED[learnt]) }) +
+                ' ' +
+                L('Hold your finger on {name} to try it.', { name: name() || L('your animal') }),
+            ],
+          ]),
         1600,
       );
     const gift = ACCS.find((a) => a[4] && was < a[4] && now >= a[4]);
     if (gift)
       setTimeout(
-        () => toast(L('🎁 New accessory: {t}! Find it in Customize.', { t: L(gift[1]) })),
+        () =>
+          unlockPop(
+            '🎁 ' + L('A new accessory!'),
+            [[L(gift[1]), L('You reached {n} hearts.', { n: nf(gift[4]) })]],
+            'pet',
+          ),
         learnt ? 5200 : 1600,
       );
     const hit = STEPS.find((s) => was < s && now >= s);

@@ -146,9 +146,9 @@
       setTimeout(() => {
         if (before < 10 && n >= 10) {
           grow();
-          toast(L('Your animal grew up! \u{1F389}'));
+          unlockPop('🎉 ' + L('Your animal grew up!'), [['', L('You have read {n} books.', { n })]]);
         } else if ((before < 25 && n >= 25) || (before < 50 && n >= 50))
-          toast(L('Your animal learned a new trick! \u{1F389}'));
+          unlockPop('🎉 ' + L('Your animal learned a new trick!'), [['', L('You have read {n} books.', { n })]]);
       }, 350);
     }, 900);
   }

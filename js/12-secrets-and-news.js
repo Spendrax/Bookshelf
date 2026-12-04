@@ -185,7 +185,11 @@ async function checkUnlocks() {
       try {
         localStorage.setItem('bookshelf-bdecos', JSON.stringify(seen.concat(fresh.map((d) => d[0]))));
       } catch (e) {}
-      toast('\u{1F381} ' + L('New decoration: {n}', { n: fresh.map((d) => L(d[1])).join(', ') }));
+      await unlockPop(
+        '🎁 ' + L(fresh.length > 1 ? 'New decorations for your bookcase!' : 'A new decoration for your bookcase!'),
+        fresh.map((d) => [L(d[1]), unlockWhy(d[2])]),
+        'furn',
+      );
       try {
         buildPanel();
       } catch (e) {}

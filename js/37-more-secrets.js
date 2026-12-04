@@ -6,6 +6,8 @@
 
 /* a "test" that looks like a pattern but counts your books in a genre: lets genre decorations sit with the book ones */
 const genreTest = (g, n = 5) => ({
+  g,
+  n,
   test: () =>
     books.reduce(
       (c, b) =>
@@ -277,22 +279,10 @@ const formOn = () => {
       if (fresh.length) {
         localStorage.setItem(SEEN, JSON.stringify(seen.concat(fresh.map((x) => x[0]))));
         /* coats have 4 parts (with their colours), forms 3 */
-        const { coats, forms } = fresh.reduce(
-          (o, x) => (o[x.length === 4 ? 'coats' : 'forms'].push(L(x[1])), o),
-          { coats: [], forms: [] },
-        );
-        if (coats.length) toast('🎨 ' + L('Secret colour for your animal: {n}', { n: coats.join(', ') }));
-        if (forms.length)
-          setTimeout(
-            () =>
-              toast(
-                '✨ ' +
-                  L('A new form for your animal: {n}. Find it in Customize › Animal.', {
-                    n: forms.join(', '),
-                  }),
-              ),
-            coats.length ? 3400 : 0,
-          );
+        const coats = fresh.reduce((o, x) => (x.length === 4 ? o.concat([[L(x[1]), unlockWhy(x[2])]]) : o), []),
+          forms = fresh.reduce((o, x) => (x.length === 3 ? o.concat([[L(x[1]), unlockWhy(x[2])]]) : o), []);
+        if (coats.length) unlockPop('🎨 ' + L('A secret colour for your animal!'), coats, 'pet');
+        if (forms.length) unlockPop('✨ ' + L('A new form for your animal, like the silver spirit!'), forms, 'pet');
         try {
           buildPanel();
         } catch (e) {}

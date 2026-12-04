@@ -546,7 +546,10 @@ function checkBadges() {
   const nw = got.filter((b) => !old.includes(b[0]));
   if (nw.length)
     setTimeout(() => {
-      toast(L('\u{1F3C5} New badge: {b}', { b: nw.map((b) => L(b[2])).join(', ') }));
+      unlockPop(
+        '🏅 ' + L(nw.length > 1 ? 'New badges!' : 'A new badge!'),
+        nw.map((b) => [L(b[2]), L(b[3])]),
+      );
       try {
         sfx('chirp');
       } catch (e) {}

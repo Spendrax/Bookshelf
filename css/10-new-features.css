@@ -147,3 +147,24 @@
     animation: none;
   }
 }
+
+/* "you unlocked something" window (js/38-unlock-pop.js): what, and why */
+.unlist {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  text-align: left;
+}
+.unlist li {
+  display: grid;
+  gap: 2px;
+}
+.unlist b:empty {
+  display: none;
+}
+.unlist span {
+  font-size: 0.92em;
+  opacity: 0.8;
+}
