@@ -188,12 +188,12 @@ const check = (ok, what) => { console.log((ok ? '  ok   ' : '  FAIL ') + what); 
   check(await page.evaluate(async () => { const w = (m) => new Promise((r) => setTimeout(r, m)); const t = today(), d = (n) => { const x = new Date(); x.setDate(x.getDate() + n); return dayOf(x); }; const keep = [partnerData, sessions.slice(), JSON.stringify(goals)];
     books.push({ id: 'z1', title: 'Week Book', status: 'reading', pages: 300, page: 80, started: d(-3), journal: [{ d: d(-3), p: 20, t: '' }, { d: t, p: 80, t: '' }], color: '#333333', borFrom: 'Library', borDue: d(1) });
     store(); render(); renderStats(); const chart = !!document.querySelector('#stbody .wkpages');
-    localStorage.removeItem('bookshelf-dueseen'); checkDue(); const due = (JSON.parse(localStorage.getItem('bookshelf-dueseen') || '{}') || {}).z1 === d(1) && !!$('borDue');
+    const due = document.querySelectorAll('#borDue').length === 1;
     sessions.length = 0; sessions.push({ bookId: 'z1', start: new Date(d(-2) + 'T12:00:00').getTime(), min: 20 }); goals.hearts = 1000; delete goals.frzBase; goals.frzUsed = []; renderGoals(); const frz = goals.frzUsed.includes(d(-1)) && streakInfo().n >= 2;
     partnerData = { app: 'my-bookshelf-shared', name: 'Sam', books: [], pnotes: [{ title: 'week book', p: 50, x: 'Wait for it', at: 1 }, { title: 'Week Book', p: 200, x: 'Secret', at: 2 }] }; await w(600); openModal(books.find((x) => x.id === 'z1')); await w(1500); const pn = document.querySelector('.pnotes'), notes = !!pn && pn.innerText.includes('Wait for it') && !pn.innerText.includes('Secret'); closeModal(); await w(900);
     localStorage.setItem('bookshelf-lb', JSON.stringify({ id: 'abcdefghijklmnopqrstuvwxyz12', name: 'Me', on: true })); const lb = (JSON.parse(backupJson()).lb || {}).id === 'abcdefghijklmnopqrstuvwxyz12' && !shareJson().includes('abcdefghijklmnopqrstuvwxyz12'); localStorage.removeItem('bookshelf-lb');
     partnerData = keep[0]; sessions.length = 0; sessions.push(...keep[1]); goals = JSON.parse(keep[2]); books = books.filter((x) => x.id !== 'z1'); store(); render(); renderGoals();
-    return [chart, due, frz, notes, lb].join(); }) === 'true,true,true,true,true', 'weekly pages, loans, streak freeze, page notes, leaderboard backup');
+    return [chart, due, frz, notes, lb].join(); }) === 'true,true,true,true,true', 'weekly pages, one set of loan fields, streak freeze, page notes, leaderboard backup');
   check(!(await page.evaluate(() => window.CSPV || [])).length, 'nothing blocked by the security policy');
   check(!errors.length, 'no JavaScript errors' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
 

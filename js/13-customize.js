@@ -189,7 +189,7 @@ const CZ_AT = {
   coat: '#catw',
   _acc: '#catw',
   bowls: '#bowls',
-  _deco: '.deco',
+  _deco: '.pdeco',
   _friend: '#friend',
 };
 /* show what was just changed: bring it into the part of the room that is still visible above the drawer */
@@ -671,17 +671,8 @@ buildPanel = function () {
         ),
       );
     } else if (k === '_deco') {
-      const d = DECOS.find((x) => x[0] === look._deco),
-        cur0 = d && decoOk(d) ? d[0] : '';
-      out.append(
-        czGroup(
-          k,
-          L('Decoration'),
-          [['', L('None')], ...decoList().map((x) => [x[0], L(x[1]), null, x[2]])],
-          cur0,
-          (v) => setOwn('_deco', v, roomRewards),
-        ),
-      );
+      /* every decoration you've unlocked, placed anywhere by dragging (js/39-place-decos.js) */
+      out.append(decoPicker());
     } else if (k === '_wx') {
       if (!(sid('view') === 'live' || sid('therm') !== 'none')) return;
       const box = el('div', 'wxrow');

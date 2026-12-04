@@ -337,6 +337,8 @@ const shareJson = () =>
             coat: look.coat,
             _dragon: look._dragon,
             _spirit: look._spirit,
+            /* where they placed their decorations */
+            _decos: Array.isArray(look._decos) ? look._decos.slice(0, 40) : [],
             petName: look.petName,
             window: look.window,
             rug: look.rug,
@@ -697,18 +699,14 @@ function renderPartner() {
     x.removeAttribute('role');
     if (x.tagName === 'BUTTON') x.tabIndex = -1;
   });
-  /* their own bookcase decoration, if they have one */
+  /* their decorations, where they placed them (or their one bookcase decoration, from an older version) */
   {
-    const dk = typeof DECOS !== 'undefined' && DECOS.find((x) => x[0] === lk._deco),
-      cs = room.querySelector('.scene>.case:not(.small)');
-    if (dk && cs) {
-      const dv = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      dv.setAttribute('class', 'deco');
-      dv.setAttribute('viewBox', '0 0 46 50');
-      dv.setAttribute('aria-hidden', 'true');
-      dv.innerHTML = dk[3];
-      cs.append(dv);
-    }
+    const list = Array.isArray(lk._decos)
+      ? lk._decos.slice(0, 40)
+      : lk._deco
+        ? [{ k: lk._deco, a: 'read', x: 0.3, y: 2 }]
+        : [];
+    if (typeof placeDecosIn === 'function') placeDecosIn(room, list, false);
   }
   const pl = room.querySelector('.plant'),
     plant = pick('plant', lk.plant);
