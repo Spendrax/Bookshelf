@@ -65,7 +65,12 @@
      top, a shelf, the window sill, the rug or the floor); it is kept on the thing it rests on */
   const dcSpotAt = function (x, y) {
     const ps = perches(),
-      hc = $('holdcase');
+      hc = $('holdcase'),
+      sill = RV.querySelector('.window .sill');
+    /* the animal's line for the sill is where its feet go; a decoration stands on the sill's real top edge */
+    ps.forEach((p) => {
+      if (p.kind === 'sill' && sill) p.line = sill.getBoundingClientRect().top + 1;
+    });
     if (hc && hc.offsetParent) {
       const r = hc.getBoundingClientRect();
       ps.push({ el: hc, kind: 'hold', r, line: r.top + 2 });
@@ -83,8 +88,11 @@
     for (const a of ORDER) {
       const h = a !== 'room' && RV.querySelector(SPOTS[a]);
       if (h && (h === best.el || h.contains(best.el))) {
-        const r = h.getBoundingClientRect();
-        return { a, x: keepIn((x - r.left) / (r.width || 1)), y: Math.round(best.line - r.top) };
+        /* measured from inside its frame (the window has a thick one), where its decorations are placed */
+        const r = h.getBoundingClientRect(),
+          left = r.left + h.clientLeft,
+          top = r.top + h.clientTop;
+        return { a, x: keepIn((x - left) / (h.clientWidth || 1)), y: Math.round(best.line - top) };
       }
     }
     const r = RV.getBoundingClientRect();
