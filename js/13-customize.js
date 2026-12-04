@@ -151,7 +151,7 @@ const CZ_TABS = [
   [
     'pet',
     'Animal',
-    ['pet', '_name', 'coat', '_acc', '_wear', '_dragon', '_spirit', 'bowls', 'petmove', '_friend'],
+    ['pet', '_name', 'coat', '_acc', '_wear', '_dragon', '_spirit', '_form', 'bowls', 'petmove', '_friend'],
   ],
   ['clock', 'Clock & weather', ['clock', 'clockc', 'therm', 'thermc', '_wx']],
   ['more', 'More', ['_lang', '_text', 'sound', '_backup', '_remind', '_btns']],
@@ -228,6 +228,9 @@ function czThumb(k, id, v) {
   if (k === '_spirit') {
     if (!id) none();
     else em('\u2728');
+  } else if (k === '_form') {
+    if (!id) none();
+    else em(({ dust: '✨', embers: '🔥', fae: '🌸', stars: '⭐', shade: '🌫' })[id] || '✨');
   } else if (k === '_dragon') {
     if (!id) none();
     else dot(id, 30, 30);
@@ -464,7 +467,7 @@ buildPanel = function () {
     czSaveLook();
     after && after();
     press(k, v);
-    if (k === '_acc' || k === '_wear' || k === '_dragon' || k === '_spirit') stage();
+    if (k === '_acc' || k === '_wear' || k === '_dragon' || k === '_spirit' || k === '_form') stage();
     /* the second animal's previews follow its new colour (or the new animal) */
     if (k === '_fcoat' || k === '_friend') buildPanel();
     setTimeout(() => czShow(k), 60);
@@ -484,7 +487,12 @@ buildPanel = function () {
           k,
           L(o.l),
           o.i.reduce((out, it) => {
-            if (k !== 'pet' || it[0] !== 'dragon' || dragonOn()) out.push([it[0], L(it[1]), it[2]]);
+            /* the dragon and the secret coats only show once a book has unlocked them */
+            if (
+              (k !== 'pet' || it[0] !== 'dragon' || dragonOn()) &&
+              (k !== 'coat' || typeof coatOk !== 'function' || coatOk(it[0]))
+            )
+              out.push([it[0], L(it[1]), it[2]]);
             return out;
           }, []),
           sid(k),
@@ -609,6 +617,19 @@ buildPanel = function () {
           ],
           look._spirit || '',
           (v) => setOwn('_spirit', v, applyLook),
+        ),
+      );
+    } else if (k === '_form') {
+      /* forms you've unlocked by reading (js/37-more-secrets.js) */
+      const fs = typeof formsOpen === 'function' ? formsOpen() : [];
+      if (!fs.length || sid('pet') === 'none') return;
+      out.append(
+        czGroup(
+          k,
+          L('Form'),
+          [['', L('Off')], ...fs.map((f) => [f[0], L(f[1])])],
+          fs.some((f) => f[0] === look._form) ? look._form : '',
+          (v) => setOwn('_form', v, applyLook),
         ),
       );
     } else if (k === '_dragon') {

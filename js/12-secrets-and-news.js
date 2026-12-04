@@ -118,8 +118,9 @@ async function spiritHatch() {
 /* ---------- "What's new" card: shown once after an important update (people who just installed don't get it).
    For the next important update: give NEWS a new id and new lines (and add their translations to the files in i18n/). ---------- */
 const NEWS = {
-  id: '2026-12-03',
+  id: '2026-12-04',
   items: [
+    '🎁 More secrets to find by reading: decorations for popular books and genres, secret colours for your animal, and “forms” around it like the silver spirit.',
     '⏸ A new “On hold” shelf for books you paused: drag a book there, or pick “On hold” in the book form. Your page is kept.',
     '🧊 Streak freezes: one missed day no longer breaks your streak. You earn one every 500 hearts.',
     '📊 A chart of the pages you read each week, on the Stats wall.',

@@ -88,3 +88,62 @@
   opacity: 0.7;
   margin-right: 4px;
 }
+
+/* forms around the animal (js/37-more-secrets.js): little specks drifting up around it, like the silver spirit.
+   Only the specks move; the animal itself is not recoloured or blurred */
+.formfx {
+  position: absolute;
+  left: -10px;
+  right: -10px;
+  top: -16px;
+  bottom: 0;
+  pointer-events: none;
+  display: none;
+  -webkit-mask-image: radial-gradient(closest-side, #000 40%, transparent);
+  mask-image: radial-gradient(closest-side, #000 40%, transparent);
+  animation: formup 3.2s linear infinite;
+}
+.catw[class*='form-'] .formfx {
+  display: block;
+}
+.catw.form-dust .formfx {
+  background:
+    radial-gradient(circle, #ffe9a0 0 1px, transparent 1.6px) 0 0/17px 21px,
+    radial-gradient(circle, #f2c230 0 0.8px, transparent 1.3px) 8px 10px/23px 27px;
+}
+.catw.form-embers .formfx {
+  background:
+    radial-gradient(circle, #ffb23e 0 1.1px, transparent 1.8px) 0 0/19px 24px,
+    radial-gradient(circle, #e2453a 0 0.9px, transparent 1.5px) 9px 12px/25px 29px;
+  animation-duration: 2.2s;
+}
+.catw.form-fae .formfx {
+  background:
+    radial-gradient(circle, #ffd0f0 0 1px, transparent 1.7px) 0 0/18px 22px,
+    radial-gradient(circle, #c9a6ff 0 0.9px, transparent 1.5px) 7px 9px/24px 28px;
+  animation-duration: 4s;
+}
+.catw.form-stars .formfx {
+  background:
+    radial-gradient(circle, #fff6c8 0 1.2px, transparent 1.6px) 0 0/21px 25px,
+    radial-gradient(circle, #ffffff 0 0.7px, transparent 1.1px) 10px 13px/15px 19px;
+  animation-duration: 5s;
+}
+.catw.form-shade .formfx {
+  background:
+    radial-gradient(circle, rgba(20, 16, 30, 0.75) 0 2.4px, transparent 4px) 0 0/20px 24px,
+    radial-gradient(circle, rgba(60, 50, 80, 0.6) 0 1.8px, transparent 3px) 10px 12px/26px 30px;
+  animation-duration: 4.5s;
+}
+@keyframes formup {
+  to {
+    background-position:
+      0 -42px,
+      6px -46px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .formfx {
+    animation: none;
+  }
+}

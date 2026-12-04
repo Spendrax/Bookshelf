@@ -341,8 +341,8 @@ const ICONS = (() => {
     TEST = new RegExp(RX.source, 'u'),
     SKIP =
       'input,textarea,select,option,script,style,svg,[contenteditable],.noic,.bvtitle,.bvnote,.quote,.qtext,.jent,.tokbtn';
-  /* storybook style: each icon has its own colour from the room (lamp gold, wine, sage, sky…), printed a little
-     off its outline like an old picture-book print, and set at a slight hand-placed tilt */
+  /* storybook style: each icon has its own colour from the room (lamp gold, wine, sage, sky…) and a slight
+     hand-placed tilt */
   const INK = {
     gold: '#e9b949',
     wine: '#d0573f',
@@ -373,9 +373,8 @@ const ICONS = (() => {
     s.setAttribute('class', 'ic');
     s.setAttribute('aria-hidden', 'true');
     s.style.setProperty('--ic', COLOR[k] || vals[h % vals.length]);
-    s.style.setProperty('--tilt', ((h % 7) - 3) * 1.5 + 'deg');
-    /* a drawing with only lines gets a soft round patch of colour behind it */
-    s.innerHTML = (ICONS[k].includes('class="f"') ? '' : '<circle class="f blob" cx="12" cy="12.5" r="7.5"/>') + ICONS[k];
+    s.style.setProperty('--tilt', ((h % 5) - 2) * 1.5 + 'deg');
+    s.innerHTML = ICONS[k];
     return s;
   };
   const swap = (t) => {
