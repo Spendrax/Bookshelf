@@ -1,9 +1,13 @@
-/* ---------- decorations you place yourself: every one you've unlocked can go anywhere in the room.
+/* ---------- decorations you place yourself: every one you've unlocked can go anywhere in the room, and on the
+   Goals and Stats walls too.
    In Customize › Furniture, tap a decoration to put it in the room, then drag it where you want it: let go and it
-   falls onto the surface under it (a bookcase, a shelf, the window sill, the floor), like the animal. Drag it down into the Customize drawer (or tap it again in the list) to take it away.
-   Kept in look._decos as [{ k, a, x, y }]: k the decoration, a the thing it sits on (see SPOTS), x where along it
-   (0 to 1), y how far below that thing's top its bottom edge is, in pixels. Decorations dcMove with what they sit on,
-   so they stay on their bookcase when shelves grow. ---------- */
+   falls onto the surface under it (a bookcase, a shelf, the window sill, the floor, a card on a wall), like the animal.
+   Hold it at the left or right edge of the screen and the room turns to the next wall.
+   Drag it down into the Customize drawer (or tap it again in the list) to take it away.
+   Kept in look._decos as [{ k, a, x, y, w, n }]: k the decoration; w the wall ('goals', 'stats', or none for the
+   room); a the thing it sits on (see SPOTS; on a wall 'card' with n its number, or 'wfloor'); x where along it
+   (0 to 1); y how far below that thing's top its bottom edge is, in pixels. Decorations move with what they sit
+   on, so they stay on their bookcase when shelves grow. ---------- */
 {
   const SPOTS = {
     read: '.scene>.case:not(.small)',
@@ -15,6 +19,7 @@
     room: '',
   };
   const ORDER = ['window', 'want', 'hold', 'read', 'floor', 'room'];
+  const WALLV = { goals: () => GV, stats: () => SV };
   const placed = () => (Array.isArray(look._decos) ? look._decos : []);
   const save = (list) => {
     look._decos = list.slice(0, 40);
@@ -22,6 +27,10 @@
     markChange && markChange();
   };
   const editing = () => $('lov').classList.contains('on');
+  const drawerTop = () => $('lov').querySelector('.pnl').getBoundingClientRect().top;
+  /* the wall you're looking at, and its scrolling box */
+  const here = () => (view === 'goals' || view === 'stats' ? view : 'room');
+  const box = () => (here() === 'room' ? RV : WALLV[here()]());
 
   /* the one decoration you could choose before becomes the first placed one, where it used to sit */
   if (look._deco && !Array.isArray(look._decos)) {
@@ -38,42 +47,78 @@
     s.innerHTML = d[3];
     return s;
   };
+  const putOn = (host, d, p, i, mine) => {
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    const s = svgOf(d);
+    s.setAttribute('class', 'pdeco');
+    s.dataset.i = i;
+    s.style.left = Math.max(0, Math.min(1, +p.x || 0)) * 100 + '%';
+    s.style.top = Math.max(-400, Math.min(4000, +p.y || 0)) + 'px';
+    if (mine) s.addEventListener('pointerdown', dcGrab);
+    host.append(s);
+  };
 
-  /* draws the placed decorations into a room (yours, or your partner's copy of theirs) */
+  /* draws the room's decorations into a room (yours, or your partner's copy of theirs) */
   const dcPlaceIn = function (root, list, mine) {
     root.querySelectorAll('.pdeco').forEach((e) => e.remove());
     list.forEach((p, i) => {
+      if (p.w) return;
       const d = DECOS.find((x) => x[0] === p.k),
         host = p.a === 'room' ? root : SPOTS[p.a] && root.querySelector(SPOTS[p.a]);
-      if (!d || !host || (mine && !decoOk(d))) return;
-      if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
-      const s = svgOf(d);
-      s.setAttribute('class', 'pdeco');
-      s.dataset.i = i;
-      s.style.left = Math.max(0, Math.min(1, +p.x || 0)) * 100 + '%';
-      s.style.top = Math.max(-400, Math.min(4000, +p.y || 0)) + 'px';
-      if (mine) s.addEventListener('pointerdown', dcGrab);
-      host.append(s);
+      if (d && host && (!mine || decoOk(d))) putOn(host, d, p, i, mine);
     });
   };
   window.placeDecosIn = dcPlaceIn;
-  const draw = () => dcPlaceIn(RV, placed(), true);
+  /* the ones on the Goals or Stats wall, put back each time that wall is drawn */
+  const drawWall = (w) => {
+    if (partnerCopy.on) return;
+    const root = WALLV[w]();
+    root.querySelectorAll('.pdeco').forEach((e) => e.remove());
+    placed().forEach((p, i) => {
+      if (p.w !== w) return;
+      const d = DECOS.find((x) => x[0] === p.k),
+        host =
+          p.a === 'card'
+            ? root.querySelectorAll('.card')[+p.n || 0]
+            : p.a === 'wfloor'
+              ? root.querySelector('.wallfloor')
+              : root;
+      if (d && host && decoOk(d)) putOn(host, d, p, i, true);
+    });
+  };
+  const draw = () => {
+    dcPlaceIn(RV, placed(), true);
+    ['goals', 'stats'].forEach((w) => {
+      try {
+        drawWall(w);
+      } catch (e) {}
+    });
+  };
 
   /* never half off the edge */
   const keepIn = (x) => Math.max(0.06, Math.min(0.94, x));
-  /* gravity, like the animal: a decoration let go in the air falls onto the first surface under it (a bookcase
-     top, a shelf, the window sill, the rug or the floor); it is kept on the thing it rests on */
+  /* where it sits on a thing: measured from inside its frame (the window has a thick one) */
+  const onThing = (h, x, line) => {
+    const r = h.getBoundingClientRect(),
+      left = r.left + h.clientLeft,
+      top = r.top + h.clientTop;
+    return { x: keepIn((x - left) / (h.clientWidth || 1)), y: Math.round(line - top) };
+  };
+  /* gravity, like the animal: a decoration let go in the air falls onto the first surface under it */
   const dcSpotAt = function (x, y) {
     const ps = perches(),
-      hc = $('holdcase'),
-      sill = RV.querySelector('.window .sill');
-    /* the animal's line for the sill is where its feet go; a decoration stands on the sill's real top edge */
-    ps.forEach((p) => {
-      if (p.kind === 'sill' && sill) p.line = sill.getBoundingClientRect().top + 1;
-    });
-    if (hc && hc.offsetParent) {
-      const r = hc.getBoundingClientRect();
-      ps.push({ el: hc, kind: 'hold', r, line: r.top + 2 });
+      w = here();
+    if (w === 'room') {
+      const hc = $('holdcase'),
+        sill = RV.querySelector('.window .sill');
+      if (hc && hc.offsetParent) {
+        const r = hc.getBoundingClientRect();
+        ps.push({ el: hc, kind: 'hold', r, line: r.top + 2 });
+      }
+      /* the animal's line for the sill is where its feet go; a decoration stands on the sill's real top edge */
+      ps.forEach((p) => {
+        if (p.kind === 'sill' && sill) p.line = sill.getBoundingClientRect().top + 1;
+      });
     }
     const best =
       ps.reduce(
@@ -83,17 +128,23 @@
           return d >= -26 && d < b.d ? { p, d } : b;
         },
         { p: null, d: 1e9 },
-      ).p || ps.find((p) => p.kind === 'floor');
+      ).p || ps.find((p) => p.kind === 'floor' || p.kind === 'wfloor');
     if (!best) return null;
+    if (w !== 'room') {
+      const root = box();
+      if (best.kind === 'card')
+        return {
+          w,
+          a: 'card',
+          n: [...root.querySelectorAll('.card')].indexOf(best.el),
+          ...onThing(best.el, x, best.line),
+        };
+      const wf = root.querySelector('.wallfloor');
+      return wf ? { w, a: 'wfloor', ...onThing(wf, x, best.line) } : null;
+    }
     for (const a of ORDER) {
       const h = a !== 'room' && RV.querySelector(SPOTS[a]);
-      if (h && (h === best.el || h.contains(best.el))) {
-        /* measured from inside its frame (the window has a thick one), where its decorations are placed */
-        const r = h.getBoundingClientRect(),
-          left = r.left + h.clientLeft,
-          top = r.top + h.clientTop;
-        return { a, x: keepIn((x - left) / (h.clientWidth || 1)), y: Math.round(best.line - top) };
-      }
+      if (h && (h === best.el || h.contains(best.el))) return { a, ...onThing(h, x, best.line) };
     }
     const r = RV.getBoundingClientRect();
     return {
@@ -103,79 +154,88 @@
     };
   };
 
-  /* dragging, only while Customize is open */
+  /* dragging, only while Customize is open. What you carry is a copy pinned to the screen, so it stays under your
+     finger while the room scrolls or turns to another wall; the decoration itself waits, hidden, until you let go. */
   let drag = null;
   const dcGrab = function (e) {
     if (!editing()) return;
     e.preventDefault();
     e.stopPropagation();
     const s = e.currentTarget,
-      r = s.getBoundingClientRect();
+      r = s.getBoundingClientRect(),
+      c = s.cloneNode(true);
+    c.classList.add('dragging');
+    c.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;transform:none;margin:0`;
+    document.body.append(c);
+    s.style.visibility = 'hidden';
     drag = {
       s,
+      c,
       i: +s.dataset.i,
+      gx: e.clientX - r.left,
+      gy: e.clientY - r.top,
       dx: e.clientX - (r.left + r.width / 2),
       dy: e.clientY - r.bottom,
-      x0: e.clientX,
-      y0: e.clientY,
       cx: e.clientX,
       cy: e.clientY,
-      top0: RV.scrollTop,
+      side: 0,
     };
+    addEventListener('pointermove', dcMove);
+    addEventListener('pointerup', dcDrop);
+    addEventListener('pointercancel', dcDrop);
     requestAnimationFrame(dcEdge);
-    s.setPointerCapture(e.pointerId);
-    s.classList.add('dragging');
-    s.addEventListener('pointermove', dcMove);
-    s.addEventListener('pointerup', dcDrop);
-    s.addEventListener('pointercancel', dcDrop);
-  };
-  /* it stays under your finger, even while the room scrolls under it */
-  const dcFollow = function () {
-    const d = drag;
-    d.s.style.translate = `${d.cx - d.x0}px ${d.cy - d.y0 + RV.scrollTop - d.top0}px`;
-    d.s.classList.toggle('bin', d.cy > $('lov').querySelector('.pnl').getBoundingClientRect().top);
   };
   const dcMove = function (e) {
     if (!drag) return;
     drag.cx = e.clientX;
     drag.cy = e.clientY;
-    dcFollow();
+    drag.c.style.left = e.clientX - drag.gx + 'px';
+    drag.c.style.top = e.clientY - drag.gy + 'px';
+    drag.c.classList.toggle('bin', e.clientY > drawerTop());
   };
-  /* the view follows what you carry: near the top of the screen the room scrolls up, just above the drawer it
-     scrolls down (further down, over the drawer itself, is where you let go to take a decoration away) */
-  const dcEdge = function () {
+  /* the view follows what you carry: near the top of the screen it scrolls up, just above the drawer it scrolls
+     down (over the drawer itself is where you let go to take a decoration away); held at the left or right edge,
+     the room turns to the next wall (Goals on the left, Stats on the right) */
+  const dcEdge = function (now) {
     if (!drag) return;
-    const bottom = $('lov').querySelector('.pnl').getBoundingClientRect().top,
+    const bottom = drawerTop(),
       y = drag.cy,
       band = 70;
     let v = 0;
     if (y < band) v = -Math.ceil(((band - y) / band) * 14);
     else if (y > bottom - band && y < bottom) v = Math.ceil(((y - (bottom - band)) / band) * 14);
-    if (v) {
-      const before = RV.scrollTop;
-      RV.scrollTop += v;
-      if (RV.scrollTop !== before) dcFollow();
+    if (v) box().scrollTop += v;
+    const side = y < bottom ? (drag.cx < 28 ? -1 : drag.cx > innerWidth - 28 ? 1 : 0) : 0;
+    if (side !== drag.side) {
+      drag.side = side;
+      drag.since = now;
+    } else if (side && now - drag.since > 550 && !turning()) {
+      const to = WALLS[view] + side;
+      if (to >= -1 && to <= 1) turnTo(to, WALLS[view]);
+      drag.since = now + 900;
     }
     requestAnimationFrame(dcEdge);
   };
   const dcDrop = function (e) {
     if (!drag) return;
-    const { s, i, dx, dy } = drag;
+    const { s, c, i, dx, dy } = drag;
     drag = null;
-    ['pointermove', 'pointerup', 'pointercancel'].forEach((t) =>
-      s.removeEventListener(t, t === 'pointermove' ? dcMove : dcDrop),
-    );
+    removeEventListener('pointermove', dcMove);
+    removeEventListener('pointerup', dcDrop);
+    removeEventListener('pointercancel', dcDrop);
+    c.remove();
+    s.style.visibility = '';
     const list = placed().slice(),
-      overDrawer = e.clientY > $('lov').querySelector('.pnl').getBoundingClientRect().top;
+      overDrawer = e.clientY > drawerTop();
     if (overDrawer) list.splice(i, 1);
-    else {
+    else if (!turning()) {
       const sp = dcSpotAt(e.clientX - dx, e.clientY - dy);
       if (sp) list[i] = { k: list[i].k, ...sp };
     }
     save(list);
     draw();
     /* it falls the rest of the way down */
-    const ne = !overDrawer && RV.querySelector('.pdeco[data-i="' + i + '"]');
+    const ne = !overDrawer && box().querySelector('.pdeco[data-i="' + i + '"]');
     if (ne) {
       const fall = e.clientY - dy - ne.getBoundingClientRect().bottom;
       if (fall < -4 && ne.animate)
@@ -193,11 +253,13 @@
   /* a new one goes on top of the Read bookcase, side by side with the others, and the room turns to it;
      from there you drag it wherever you like */
   const dcAddOne = function (k) {
-    const n = placed().length;
+    const n = placed().length,
+      away = here() !== 'room';
+    if (away) go(0);
     save(placed().concat({ k, a: 'read', x: 0.15 + (n % 6) * 0.14, y: 2 }));
     draw();
     CZ_AT._newdeco = '.pdeco[data-i="' + n + '"]';
-    czShow('_newdeco');
+    setTimeout(() => czShow('_newdeco'), away ? 1000 : 0);
   };
 
   /* the list in Customize › Furniture: tap to add or take away */
@@ -223,7 +285,7 @@
         'p',
         'czhint',
         L(
-          'Tap a decoration to put it in the room, then drag it anywhere. Drag it into this drawer to take it away.',
+          'Tap a decoration to put it in the room, then drag it anywhere, even to the Goals and Stats walls (hold it at the edge of the screen). Drag it into this drawer to take it away.',
         ),
       ),
     );
@@ -231,12 +293,28 @@
     return picker;
   };
 
-  /* drawn with the room, and editable while Customize is open */
+  /* drawn with the room and with each wall, and editable while Customize is open */
   const rr = roomRewards;
   roomRewards = function () {
     const r = rr.apply(this, arguments);
     try {
-      draw();
+      dcPlaceIn(RV, placed(), true);
+    } catch (e) {}
+    return r;
+  };
+  const rg = renderGoals,
+    rs = renderStats;
+  renderGoals = function () {
+    const r = rg.apply(this, arguments);
+    try {
+      drawWall('goals');
+    } catch (e) {}
+    return r;
+  };
+  renderStats = function () {
+    const r = rs.apply(this, arguments);
+    try {
+      drawWall('stats');
     } catch (e) {}
     return r;
   };
