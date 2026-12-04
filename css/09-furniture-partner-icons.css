@@ -301,23 +301,30 @@
   }
 }
 
-/* the app's own icons (js/26-icons.js): line drawings in the text colour */
+/* the app's own icons (js/26-icons.js): outlined in the text colour, filled with their own colour (--ic),
+   the colour printed a little off the outline and the whole icon tilted a touch, like a picture-book print */
 svg.ic {
-  width: 1.2em;
-  height: 1.2em;
-  vertical-align: -0.24em;
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: -0.26em;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.7;
+  stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
   flex: none;
   overflow: visible;
+  rotate: var(--tilt, 0deg);
 }
 svg.ic .f {
-  fill: currentColor;
-  fill-opacity: 0.16;
+  fill: var(--ic, currentColor);
+  fill-opacity: 0.95;
   stroke: none;
+  translate: 1.1px 1.1px;
+}
+svg.ic .f.blob {
+  fill-opacity: 0.45;
+  translate: none;
 }
 svg.ic circle:not(.f) {
   fill: none;

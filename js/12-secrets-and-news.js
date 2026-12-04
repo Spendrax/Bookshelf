@@ -126,7 +126,7 @@ const NEWS = {
     '🏛 Borrowed a book? Add who from and when it’s due back: you get a reminder 2 days before.',
     '📷 Add a quote from a photo of the page.',
     '💬 Leave your partner a note at a page: they see it only when they get there.',
-    '🐉 Your animal grows with your hearts, and shows when it misses reading with you.',
+    '🐾 Your animal grows with your hearts, and shows when it misses reading with you.',
     '🏆 The leaderboard has a “This week” list, and your place on it is kept in your backup.',
   ],
 };

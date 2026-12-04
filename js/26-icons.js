@@ -1,7 +1,7 @@
 /* ---------- the app's own icons, drawn for it, in place of the phone's emoji.
    Every emoji below that shows up in the page (buttons, cards, messages, translations) is swapped for a small
-   line drawing in the text's own colour. What people type (titles, notes, search) is never touched.
-   Each icon: 24×24, drawn with lines; "f" parts are softly filled for a bit of depth. ---------- */
+   drawing: outlined in the text's colour and filled with a colour of its own. What people type (titles, notes,
+   search) is never touched. Each icon: 24×24, drawn with lines; "f" parts are the coloured fill. ---------- */
 const ICONS = (() => {
   const L = (d) => `<path d="${d}"/>`,
     F = (d) => `<path class="f" d="${d}"/>`,
@@ -314,6 +314,24 @@ const ICONS = (() => {
       `<ellipse class="f" cx="12" cy="13" rx="3.5" ry="6"/><ellipse cx="12" cy="13" rx="3.5" ry="6"/>` +
       L('M10.5 7.5L7 3M13.5 7.5L17 3M8.5 12l-4-2M15.5 12l4-2M9 16l-4 3M15 16l4 3'),
     '📌': F('M9 3.5h6l-1 5 3 3.5H7l3-3.5z') + L('M9 3.5h6l-1 5 3 3.5H7l3-3.5zM12 12v8.5'),
+    /* an ice cube with a shine */
+    '🧊': F('M5 8l7-3.5L19 8v8l-7 3.5L5 16z') + L('M5 8l7-3.5L19 8v8l-7 3.5L5 16zM5 8l7 3.5L19 8M12 11.5v8M8 9.5l1.5.8'),
+    '⏸': F('M7 5h3.5v14H7zM13.5 5H17v14h-3.5z') + L('M7 5h3.5v14H7zM13.5 5H17v14h-3.5z'),
+    '▶': F('M7 4.5l12 7.5-12 7.5z') + L('M7 4.5l12 7.5-12 7.5z'),
+    '🏆':
+      F('M7 4h10v5a5 5 0 0 1-10 0z') +
+      L('M7 4h10v5a5 5 0 0 1-10 0zM7 6H4.5a3 3 0 0 0 3 4M17 6h2.5a3 3 0 0 1-3 4M12 14v3.5M8 20.5h8l-1-3H9z'),
+    /* medals: a ribbon and a round medal with its place on it */
+    ...Object.fromEntries(
+      [
+        ['🥇', 'M11 13.5h2v4'],
+        ['🥈', 'M10.6 14a1.5 1.5 0 0 1 2.8.8c0 1.2-2.8 2.2-2.8 3h2.9'],
+        ['🥉', 'M10.6 13.8h2.6l-1.4 1.6a1.4 1.4 0 1 1-1.3 2'],
+      ].map(([k, n]) => [
+        k,
+        F('M8 3h3l1.5 5L14 3h3l-3 7h-4z') + C(12, 15.5, 5, 1) + L('M8 3h3l2 6M17 3h-3l-2 6') + C(12, 15.5, 5) + L(n),
+      ]),
+    ),
   };
 })();
 {
@@ -323,12 +341,41 @@ const ICONS = (() => {
     TEST = new RegExp(RX.source, 'u'),
     SKIP =
       'input,textarea,select,option,script,style,svg,[contenteditable],.noic,.bvtitle,.bvnote,.quote,.qtext,.jent,.tokbtn';
+  /* storybook style: each icon has its own colour from the room (lamp gold, wine, sage, sky…), printed a little
+     off its outline like an old picture-book print, and set at a slight hand-placed tilt */
+  const INK = {
+    gold: '#e9b949',
+    wine: '#d0573f',
+    rose: '#e5788c',
+    sage: '#79a86f',
+    sky: '#6fa8d0',
+    plum: '#a47cc0',
+    wood: '#c08a55',
+    cream: '#efdcb4',
+  };
+  const TINT = {
+    gold: '☀⛅⭐✨🌟🎉🏅🏆🥇💡⚡🔔🔕👑🎓🗝🔑🌅🌤🪧📌🔖🏷🎯',
+    wine: '🔥📕🎁💾📍🧱🛡🍽🥣🔒🐞🎃🗑📅',
+    rose: '❤💖💞💌🐾🧶🌸💃🙈',
+    sage: '🌱🌲🧩🌀🧪🎲📈📊🧺🛟',
+    sky: '☁💭💬🌧⛈❄🌫🧊💤🌐🔗📥📲⬆🔍🔎🌦🌈',
+    plum: '🌙🎧🔊🎨🖍✎✍📜📋🕰⏱🕐👥🤝👋✋🤏👆⏸▶',
+    wood: '📚📖🏠🪑🪵🔩🦗📦🖼📷🏛🧸⚙🥉⚔🥚',
+  };
+  const COLOR = { '🥈': '#c9ced8' };
+  Object.entries(TINT).forEach(([c, list]) => [...list].forEach((k) => (COLOR[k] = INK[c])));
+  const hash = (k) => [...k].reduce((h, ch) => (h * 31 + ch.codePointAt(0)) >>> 0, 7);
   const svgOf = (k) => {
-    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'),
+      h = hash(k),
+      vals = Object.values(INK);
     s.setAttribute('viewBox', '0 0 24 24');
     s.setAttribute('class', 'ic');
     s.setAttribute('aria-hidden', 'true');
-    s.innerHTML = ICONS[k];
+    s.style.setProperty('--ic', COLOR[k] || vals[h % vals.length]);
+    s.style.setProperty('--tilt', ((h % 7) - 3) * 1.5 + 'deg');
+    /* a drawing with only lines gets a soft round patch of colour behind it */
+    s.innerHTML = (ICONS[k].includes('class="f"') ? '' : '<circle class="f blob" cx="12" cy="12.5" r="7.5"/>') + ICONS[k];
     return s;
   };
   const swap = (t) => {
