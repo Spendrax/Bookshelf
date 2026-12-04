@@ -1,6 +1,6 @@
 /* ---------- decorations you place yourself: every one you've unlocked can go anywhere in the room.
-   In Customize › Furniture, tap a decoration to put it in the room, then drag it where you want it: on a bookcase,
-   the window sill, the floor… Drag it down into the Customize drawer (or tap it again in the list) to take it away.
+   In Customize › Furniture, tap a decoration to put it in the room, then drag it where you want it: let go and it
+   falls onto the surface under it (a bookcase, a shelf, the window sill, the floor), like the animal. Drag it down into the Customize drawer (or tap it again in the list) to take it away.
    Kept in look._decos as [{ k, a, x, y }]: k the decoration, a the thing it sits on (see SPOTS), x where along it
    (0 to 1), y how far below that thing's top its bottom edge is, in pixels. Decorations dcMove with what they sit on,
    so they stay on their bookcase when shelves grow. ---------- */
@@ -61,20 +61,38 @@
 
   /* never half off the edge */
   const keepIn = (x) => Math.max(0.06, Math.min(0.94, x));
-  /* where a point in the room lands: the first thing under it that a decoration can sit on */
+  /* gravity, like the animal: a decoration let go in the air falls onto the first surface under it (a bookcase
+     top, a shelf, the window sill, the rug or the floor); it is kept on the thing it rests on */
   const dcSpotAt = function (x, y) {
-    for (const a of ORDER) {
-      if (a === 'room') {
-        const r = RV.getBoundingClientRect();
-        return { a, x: keepIn((x - r.left) / (RV.clientWidth || 1)), y: Math.round(y - r.top + RV.scrollTop) };
-      }
-      const h = RV.querySelector(SPOTS[a]);
-      if (!h) continue;
-      const r = h.getBoundingClientRect();
-      if (x >= r.left && x <= r.right && y >= r.top - 30 && y <= r.bottom)
-        return { a, x: keepIn((x - r.left) / (r.width || 1)), y: Math.round(y - r.top) };
+    const ps = perches(),
+      hc = $('holdcase');
+    if (hc && hc.offsetParent) {
+      const r = hc.getBoundingClientRect();
+      ps.push({ el: hc, kind: 'hold', r, line: r.top + 2 });
     }
-    return null;
+    const best =
+      ps.reduce(
+        (b, p) => {
+          if (x < p.r.left + 4 || x > p.r.right - 4) return b;
+          const d = p.line - y;
+          return d >= -26 && d < b.d ? { p, d } : b;
+        },
+        { p: null, d: 1e9 },
+      ).p || ps.find((p) => p.kind === 'floor');
+    if (!best) return null;
+    for (const a of ORDER) {
+      const h = a !== 'room' && RV.querySelector(SPOTS[a]);
+      if (h && (h === best.el || h.contains(best.el))) {
+        const r = h.getBoundingClientRect();
+        return { a, x: keepIn((x - r.left) / (r.width || 1)), y: Math.round(best.line - r.top) };
+      }
+    }
+    const r = RV.getBoundingClientRect();
+    return {
+      a: 'room',
+      x: keepIn((x - r.left) / (RV.clientWidth || 1)),
+      y: Math.round(best.line - r.top + RV.scrollTop),
+    };
   };
 
   /* dragging, only while Customize is open */
@@ -120,6 +138,16 @@
     }
     save(list);
     draw();
+    /* it falls the rest of the way down */
+    const ne = !overDrawer && RV.querySelector('.pdeco[data-i="' + i + '"]');
+    if (ne) {
+      const fall = e.clientY - dy - ne.getBoundingClientRect().bottom;
+      if (fall < -4 && ne.animate)
+        ne.animate([{ translate: '0 ' + fall + 'px' }, { translate: '0 0' }], {
+          duration: Math.min(520, 140 + Math.sqrt(-fall) * 22),
+          easing: 'cubic-bezier(.55,0,1,.45)',
+        });
+    }
     dcRefreshPicker();
     try {
       sfx(overDrawer ? 'pop' : 'chirp');
