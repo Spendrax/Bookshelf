@@ -407,6 +407,12 @@ function turnStart() {
     e.hidden = false;
     e.inert = false;
   });
+  /* your partner's books go on their shelves now, before you get there: if their room was drawn while it was out
+     of sight, it waited empty, and filling it as you arrived made it jump */
+  if (PRV._books && !PRV._filled)
+    try {
+      pFill(PRV._books);
+    } catch (e) {}
   document.body.classList.add('turningview');
   document.body.classList.toggle('paired', paired());
   /* keep the floor at the same height on every wall */

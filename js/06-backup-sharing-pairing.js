@@ -686,6 +686,8 @@ function renderPartner() {
   const room = el('div', 'proomc'),
     sc = document.querySelector('#roomv .scene').cloneNode(true),
     fl = document.querySelector('#roomv > .floor').cloneNode(true);
+  /* your floor may be stretched for the turn between your walls: their room gets its own height */
+  fl.style.minHeight = '';
   room.append(sc, fl);
   /* nothing of yours comes along: your animal, the add and arrange buttons, the gift, your season lights */
   room
