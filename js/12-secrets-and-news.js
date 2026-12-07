@@ -118,17 +118,9 @@ async function spiritHatch() {
 /* ---------- "What's new" card: shown once after an important update (people who just installed don't get it).
    For the next important update: give NEWS a new id and new lines (and add their translations to the files in i18n/). ---------- */
 const NEWS = {
-  id: '2026-12-04b',
+  id: '2026-12-07',
   items: [
-    '🧸 Decorate your room your way: put every decoration you’ve unlocked anywhere, by dragging it in Customize › Furniture.',
-    '🎁 More secrets to find by reading: decorations for popular books and genres, secret colours for your animal, and “forms” around it like the silver spirit.',
-    '⏸ A new “On hold” shelf for books you paused: drag a book there, or pick “On hold” in the book form. Your page is kept.',
-    '🧊 Streak freezes: one missed day no longer breaks your streak. You earn one every 500 hearts.',
-    '📊 A chart of the pages you read each week, on the Stats wall.',
-    '📷 Add a quote from a photo of the page.',
-    '💬 Leave your partner a note at a page: they see it only when they get there.',
-    '🐾 Your animal grows with your hearts, and shows when it misses reading with you.',
-    '🏆 The leaderboard has a “This week” list, and your place on it is kept in your backup.',
+    '☕ Background sounds while you read are now real recordings: rain with distant thunder, a crackling fireplace, night crickets, and a new café.',
   ],
 };
 const NEWSK = 'bookshelf-news';
