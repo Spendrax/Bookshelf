@@ -18,7 +18,16 @@ OPTS.push({
 CZ_TABS.find((t) => t[0] === 'more')[2].splice(3, 0, 'buzz');
 {
   /* how each sound feels: a purr is a soft rumble, an unlock a little double tap */
-  const FEEL = { purr: [8, 50, 8, 50, 8], pop: [10], click: [6], flip: [8], unlock: [25, 70, 25], chirp: [10], boof: [14], hoot: [12] };
+  const FEEL = {
+    purr: [8, 50, 8, 50, 8],
+    pop: [10],
+    click: [6],
+    flip: [8],
+    unlock: [25, 70, 25],
+    chirp: [10],
+    boof: [14],
+    hoot: [12],
+  };
   const s0 = sfx;
   sfx = function (kind) {
     try {
@@ -125,7 +134,8 @@ CZ_TABS.find((t) => t[0] === 'more')[2].splice(3, 0, 'buzz');
   let was = '';
   new MutationObserver(() => {
     const c = catw.className;
-    if (/\binbed\b/.test(c) && !/\bsleeping\b/.test(c) && /\bsleeping\b/.test(was)) catw.classList.remove('inbed');
+    if (/\binbed\b/.test(c) && !/\bsleeping\b/.test(c) && /\bsleeping\b/.test(was))
+      catw.classList.remove('inbed');
     was = catw.className;
   }).observe(catw, { attributes: true, attributeFilter: ['class'] });
 
