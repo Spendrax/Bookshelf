@@ -364,6 +364,7 @@ function czThumb(k, id, v) {
     else none();
   } else if (k === 'petmove') em(id === 'full' ? '\u{1F43E}' : '\u{1F4A4}');
   else if (k === 'sound') em(id === 'on' ? '\u{1F514}' : '\u{1F515}');
+  else if (k === 'buzz') em(id === 'on' ? '✋' : '—');
   else i.textContent = '';
   /* the still pictures in the drawer don't need to breathe or blink */
   i.querySelectorAll('svg *').forEach((e) => {

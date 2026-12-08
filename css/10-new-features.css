@@ -229,3 +229,115 @@ body.decoedit .pdeco {
 #count {
   display: none;
 }
+
+/* ---------- cozy life (js/43-cozy-life.js) ---------- */
+/* the animal's basket: on the floor at night only. The back sits behind the animal, the rim and blanket in front */
+.petbed {
+  position: absolute;
+  right: 12%;
+  top: 4px;
+  width: 78px;
+  height: 28px;
+  border-radius: 50% / 60%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1.5s;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse at 50% 35%, #c7a6d8 0 45%, transparent 47%),
+    repeating-linear-gradient(90deg, #a8743f 0 5px, #8a5a2e 5px 8px);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+/* the front: the basket's rim, and a blanket that covers the animal while it sleeps in it */
+.petbed.front {
+  top: 18px;
+  height: 14px;
+  border-radius: 0 0 40px 40px / 0 0 14px 14px;
+  background: repeating-linear-gradient(90deg, #b88048 0 5px, #93613a 5px 8px);
+  z-index: 5;
+}
+.catw.inbed ~ .petbed.front,
+.floor:has(> .catw.inbed) .petbed.front {
+  height: 22px;
+  top: 12px;
+  background:
+    linear-gradient(#e7a3b5, #d98aa0) top / 100% 11px no-repeat,
+    repeating-linear-gradient(90deg, #b88048 0 5px, #93613a 5px 8px);
+}
+body.bedtime .petbed {
+  opacity: 1;
+}
+/* morning: a long stretch, then a yawn */
+.catw.stretch .cat > .pose {
+  animation: petstretch 2.4s ease-in-out;
+}
+.catw.stretch .cat .eye {
+  animation: none;
+  transform: scaleY(0.2);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes petstretch {
+  0% {
+    --csx: 1;
+    --csy: 1;
+  }
+  30% {
+    --csx: 1.22;
+    --csy: 0.8;
+  }
+  55% {
+    --csx: 0.9;
+    --csy: 1.12;
+  }
+  80% {
+    --csx: 1.04;
+    --csy: 0.97;
+  }
+  100% {
+    --csx: 1;
+    --csy: 1;
+  }
+}
+
+/* drops on the glass when it rains: they slide down slowly */
+.window .sky .drops {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 2s;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.85) 0 0.8px, rgba(200, 220, 240, 0.45) 1.2px 2.6px, transparent 3px) 0 0 / 23px 31px,
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.8) 0 0.6px, rgba(200, 220, 240, 0.4) 1px 2px, transparent 2.4px) 11px 14px / 29px 37px;
+  animation: drops 14s linear infinite;
+}
+.window[data-wx='rain'] .sky .drops,
+.window[data-wx='storm'] .sky .drops {
+  opacity: 1;
+}
+@keyframes drops {
+  to {
+    background-position:
+      0 62px,
+      11px 88px;
+  }
+}
+/* frost in the corners of the glass when it's −5 °C or colder */
+.window .frost {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 3s;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 0 100%, rgba(240, 248, 255, 0.75), transparent 34%),
+    radial-gradient(circle at 100% 100%, rgba(240, 248, 255, 0.7), transparent 30%),
+    radial-gradient(circle at 0 0, rgba(240, 248, 255, 0.45), transparent 22%),
+    radial-gradient(circle at 100% 0, rgba(240, 248, 255, 0.45), transparent 22%);
+  z-index: 1;
+}
+.window.frosty .frost {
+  opacity: 1;
+}
