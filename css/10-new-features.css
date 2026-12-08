@@ -224,3 +224,8 @@ body.decoedit .pdeco {
 .plant {
   overflow: visible;
 }
+
+/* the book counts under the title are gone: the shelves and the Stats wall already show them */
+#count {
+  display: none;
+}
