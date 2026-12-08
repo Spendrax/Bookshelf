@@ -55,6 +55,11 @@
     s.style.left = Math.max(0, Math.min(1, +p.x || 0)) * 100 + '%';
     s.style.top = Math.max(-400, Math.min(4000, +p.y || 0)) + 'px';
     if (mine) s.addEventListener('pointerdown', dcGrab);
+    /* your mailbox opens when tapped (outside Customize) */
+    if (d[0] === 'mailbox') {
+      s.classList.add('pmail');
+      if (mine) s.addEventListener('click', () => !editing() && window.openMailbox && openMailbox());
+    }
     host.append(s);
   };
 

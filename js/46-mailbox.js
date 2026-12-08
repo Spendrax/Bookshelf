@@ -15,13 +15,36 @@ const shareSoon = () => {
       .finally(() => (gQuiet = false));
   } catch (e) {}
 };
+/* the mailbox is one of your decorations: it stands on a surface you choose (Customize › Furniture ›
+   Decorations, drag it anywhere), in the colour you choose (Customize › Furniture › Mailbox colour).
+   Outside Customize, tapping it opens it. */
+const MAILC = {
+  blue: ['#2f5d8a', '#3a6fa3', '#244a6e'],
+  red: ['#a8323a', '#c0434b', '#7e2229'],
+  green: ['#3f7a4e', '#4f9160', '#2c5a38'],
+  wood: ['#8a5a2e', '#a06a36', '#5c3a1c'],
+};
+const mailSvg = (c) => {
+  const [a, b, d] = MAILC[c] || MAILC.blue;
+  return `<path d="M14 49h18" stroke="#4a2c17" stroke-width="2.5" stroke-linecap="round"/><path d="M23 30v18" stroke="#5a3a22" stroke-width="3.5"/><path d="M10 14a8 8 0 0 1 16 0v16H10z" fill="${a}"/><path d="M26 14h7a5 5 0 0 1 5 5v11H26z" fill="${b}"/><path d="M10 14a8 8 0 0 1 16 0" fill="none" stroke="${d}" stroke-width="1.4"/><rect x="12.5" y="19" width="11" height="2" rx="1" fill="${d}"/><g class="flag"><path d="M36 28V12" stroke="#7a5230" stroke-width="1.6"/><path d="M36 12h-7v5h7z" fill="${c === 'red' ? '#f2c230' : '#d1202f'}"/></g>`;
+};
+OPTS.push({
+  k: 'mailc',
+  l: 'Mailbox colour',
+  i: [
+    ['blue', 'Blue', {}],
+    ['red', 'Red', {}],
+    ['green', 'Green', {}],
+    ['wood', 'Wood', {}],
+  ],
+});
+CZ_TABS.find((t) => t[0] === 'furn')[2].push('mailc');
 {
-  const box = el('button', 'mailbox');
-  box.type = 'button';
-  box.innerHTML =
-    '<svg viewBox="0 0 60 70" aria-hidden="true"><path d="M30 44v24" stroke="#5a3a22" stroke-width="5"/><path d="M8 18a14 14 0 0 1 28 0v26H8z" fill="#2f5d8a"/><path d="M36 18h12a8 8 0 0 1 8 8v18H36z" fill="#3a6fa3"/><path d="M8 18a14 14 0 0 1 28 0" fill="none" stroke="#244a6e" stroke-width="2"/><rect x="12" y="26" width="18" height="3" rx="1.5" fill="#1d3b58"/><g class="flag"><path d="M52 40V14" stroke="#7a5230" stroke-width="2.5"/><path d="M52 14h-12v8h12z" fill="#d1202f"/></g></svg>';
-  box.setAttribute('aria-label', L('Mailbox'));
-  $('win').append(box);
+  /* a decoration like the others, open once you're paired; its drawing follows the colour you chose */
+  const md = ['mailbox', 'Mailbox', { test: () => paired() }];
+  Object.defineProperty(md, 3, { get: () => mailSvg(sid('mailc')) });
+  DECOS.push(md);
+  const boxes = () => document.querySelectorAll('#roomv .pmail');
 
   const theirs = () =>
     paired() && Array.isArray(partnerData.cards)
@@ -41,9 +64,21 @@ const shareSoon = () => {
   const seen = () => jget(CARDSEEN, []);
   const unread = () => theirs().reduce((n, c) => n + (seen().includes(c.id) ? 0 : 1), 0);
   const draw = () => {
-    box.hidden = !paired() || partnerCopy.on;
-    box.classList.toggle('mail', !box.hidden && unread() > 0);
-    box.title = L('Mailbox');
+    const on = paired() && unread() > 0;
+    boxes().forEach((b) => b.classList.toggle('mail', on));
+  };
+  /* once paired, the mailbox stands on the floor at the right until you move it */
+  const placeFirst = () => {
+    if (!paired() || look._mailPlaced) return;
+    look._mailPlaced = 1;
+    look._decos = (Array.isArray(look._decos) ? look._decos : []).concat({
+      k: 'mailbox',
+      a: 'floor',
+      x: 0.94,
+      y: 12,
+    });
+    czSaveLook();
+    roomRewards();
   };
 
   /* a postcard as you'll see it */
@@ -158,7 +193,7 @@ const shareSoon = () => {
     } catch (e) {}
   }
 
-  box.onclick = async () => {
+  window.openMailbox = async () => {
     const list = theirs().sort((a, b) => b.at - a.at);
     const view = () => {
       const w = el('div', 'pclist');
@@ -177,9 +212,10 @@ const shareSoon = () => {
   renderPartner = function () {
     const r = rp.apply(this, arguments);
     try {
-      const before = box.classList.contains('mail');
+      const before = unread();
+      placeFirst();
       draw();
-      if (!before && box.classList.contains('mail'))
+      if (unread() > before)
         toast(
           '📬 ' +
             L('{name} sent you a postcard! Tap the mailbox by the window.', {
@@ -189,5 +225,28 @@ const shareSoon = () => {
     } catch (e) {}
     return r;
   };
+  /* the room was drawn again (decorations included): the flag too */
+  const rr = roomRewards;
+  roomRewards = function () {
+    const r = rr.apply(this, arguments);
+    try {
+      draw();
+    } catch (e) {}
+    return r;
+  };
+  /* a new colour: the mailbox is drawn again */
+  let col = sid('mailc');
+  const al = applyLook;
+  applyLook = function () {
+    const r = al.apply(this, arguments);
+    if (sid('mailc') !== col) {
+      col = sid('mailc');
+      try {
+        roomRewards();
+      } catch (e) {}
+    }
+    return r;
+  };
+  placeFirst();
   draw();
 }

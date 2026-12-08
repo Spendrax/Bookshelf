@@ -426,43 +426,21 @@ body.grown-gold .scene > .case:not(.small) {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
 }
 
-/* ---------- the mailbox by the window (js/46-mailbox.js) ---------- */
-.mailbox {
-  position: absolute;
-  left: -86px;
-  bottom: -24px;
-  width: 46px;
-  height: 54px;
-  padding: 0;
-  border: 0;
-  background: none;
+/* ---------- the mailbox (js/46-mailbox.js): a decoration you place, that opens when tapped ---------- */
+.pdeco.pmail {
+  pointer-events: auto;
   cursor: pointer;
-  z-index: 3;
   -webkit-tap-highlight-color: transparent;
 }
-.mailbox svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-  overflow: visible;
-}
 /* the flag lies down, and goes up when a postcard is waiting */
-.mailbox .flag {
+.pmail .flag {
   transform-box: view-box;
-  transform-origin: 52px 40px;
+  transform-origin: 36px 28px;
   rotate: 90deg;
   transition: rotate 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
-.mailbox.mail .flag {
+.pmail.mail .flag {
   rotate: 0deg;
-}
-.mailbox.mail {
-  animation: mailbob 2.4s ease-in-out infinite;
-}
-@keyframes mailbob {
-  50% {
-    translate: 0 -2px;
-  }
 }
 .pclist {
   display: grid;
