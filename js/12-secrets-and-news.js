@@ -118,8 +118,9 @@ async function spiritHatch() {
 /* ---------- "What's new" card: shown once after an important update (people who just installed don't get it).
    For the next important update: give NEWS a new id and new lines (and add their translations to the files in i18n/). ---------- */
 const NEWS = {
-  id: '2026-12-08c',
+  id: '2026-12-08d',
   items: [
+    '📖 Your animal reads with you now: a page for each minute you read. When it finishes its book, it picks one from your Want to read shelf for you. And it dresses up for some books you’re reading!',
     '🏆 Hall of fame: open a book you loved and put it on your floating shelf of all-time favourites (5 at most). And the room grows as you read: a ladder at 100 books, an armchair at 250, a gold trim at 500.',
     '🌙 Cozy life: your animal sleeps in a basket at night and stretches in the morning, rain drops and frost on the window follow the real weather, gentle vibrations, and 4 new badges.',
   ],
