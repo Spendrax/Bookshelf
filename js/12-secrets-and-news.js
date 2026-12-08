@@ -118,8 +118,9 @@ async function spiritHatch() {
 /* ---------- "What's new" card: shown once after an important update (people who just installed don't get it).
    For the next important update: give NEWS a new id and new lines (and add their translations to the files in i18n/). ---------- */
 const NEWS = {
-  id: '2026-12-07',
+  id: '2026-12-08',
   items: [
+    '🔊 The app’s little sounds are real recordings now: a wooden tap, a page turning, a purring cat, a small dog, a bird, an owl, and a chime when something unlocks.',
     '☕ Background sounds while you read are now real recordings: rain with distant thunder, a crackling fireplace, night crickets, and a new café.',
   ],
 };

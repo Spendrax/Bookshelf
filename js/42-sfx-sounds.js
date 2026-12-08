@@ -1,0 +1,52 @@
+/* ---------- the app's little sounds, from real recordings (sounds/fx-*.mp3, all together about 100 KB): a wooden tap
+   for buttons, a page turning, the cat's purr, a small dog's woof, a bird's chirp, an owl's hoot and a chime when
+   something unlocks. Loaded once in the background when sounds are on; until then (or without them) the phone-made
+   sounds play. ---------- */
+{
+  /* which recording each sound uses, and how loud */
+  const FX = {
+    click: ['sounds/fx-click.mp3', 0.6],
+    pop: ['sounds/fx-click.mp3', 0.45],
+    flip: ['sounds/fx-page.mp3', 0.7],
+    purr: ['sounds/fx-purr.mp3', 0.7],
+    boof: ['sounds/fx-woof.mp3', 0.55],
+    chirp: ['sounds/fx-chirp.mp3', 0.55],
+    hoot: ['sounds/fx-hoot.mp3', 0.6],
+    unlock: ['sounds/fx-unlock.mp3', 0.5],
+  };
+  const bufs = {};
+  let started = false;
+  const loadAll = () => {
+    if (started) return;
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return;
+    if (!AC) AC = new C();
+    started = true;
+    [...new Set(Object.values(FX).map((f) => f[0]))].forEach((url) =>
+      fetch(url)
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
+        .then((b) => new Promise((ok, no) => AC.decodeAudioData(b, ok, no)))
+        .then((b) => (bufs[url] = b))
+        .catch(() => {}),
+    );
+  };
+  const synth = sfx;
+  sfx = function (kind) {
+    if (sid('sound') !== 'on') return;
+    const f = FX[kind],
+      b = f && bufs[f[0]];
+    loadAll();
+    /* no recording yet: the phone-made one (the owl and the unlock chime borrow the bird's) */
+    if (!b) return synth(kind === 'hoot' || kind === 'unlock' ? 'chirp' : kind);
+    if (AC.state === 'suspended') AC.resume();
+    const g = AC.createGain(),
+      src = AC.createBufferSource();
+    g.gain.value = f[1];
+    g.connect(AC.destination);
+    src.buffer = b;
+    src.connect(g);
+    src.start();
+  };
+  /* fetched a few seconds after the app opens, so they're ready for the first tap */
+  setTimeout(() => sid('sound') === 'on' && loadAll(), 3000);
+}

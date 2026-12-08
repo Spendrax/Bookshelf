@@ -3,3 +3,12 @@ amb-rain.mp3      "Rain and Thunder" by loswin23 (585637)
 amb-fire.mp3      "Fireplace Loop Original Noise" by king_of_the_christmas (178209)
 amb-crickets.mp3  "Night Cricket Ambience" by freesound_community (22484)
 amb-cafe.mp3      "Quiet Cafe Chatter, Milk Frothing Machine" by freesound_community (24034)
+
+Little sounds (trimmed, mono, 80 kbps). From Pixabay, free to use under the Pixabay Content License.
+fx-click.mp3   "UI Click Wooden" by chisper (634791)
+fx-purr.mp3    "Cat Purring and Meow" by freesound_community (5928)
+fx-hoot.mp3    "Owl Hooting" by freesound_community (48028)
+fx-woof.mp3    "Small Dog Barking" by freesound_community (84707)
+fx-page.mp3    "Turning Book Page" by freesound_community (79935)
+fx-unlock.mp3  "Achievement Unlock" by universfield (243762)
+fx-chirp.mp3   "Sweet Bird Chirping 1" by yodguard (535477)

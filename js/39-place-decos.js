@@ -246,7 +246,7 @@
     }
     dcRefreshPicker();
     try {
-      sfx(overDrawer ? 'pop' : 'chirp');
+      sfx('pop');
     } catch (err) {}
   };
 

@@ -550,9 +550,6 @@ function checkBadges() {
         '🏅 ' + L(nw.length > 1 ? 'New badges!' : 'A new badge!'),
         nw.map((b) => [L(b[2]), L(b[3])]),
       );
-      try {
-        sfx('chirp');
-      } catch (e) {}
     }, 3300);
 }
 /* ---------- 6. daily reading goal ---------- */

@@ -34,11 +34,13 @@
       sfx(
         pt === 'cat'
           ? 'purr'
-          : pt === 'bird' || pt === 'owl'
+          : pt === 'bird'
             ? 'chirp'
-            : pt === 'dog' || pt === 'fox'
-              ? 'boof'
-              : 'pop',
+            : pt === 'owl'
+              ? 'hoot'
+              : pt === 'dog'
+                ? 'boof'
+                : 'pop',
       );
     } catch (e) {}
   };

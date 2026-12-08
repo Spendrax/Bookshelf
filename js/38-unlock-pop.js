@@ -27,7 +27,7 @@ function unlockPop(title, rows, tab) {
       return ul;
     };
     try {
-      sfx('chirp');
+      sfx('unlock');
     } catch (e) {}
     /* with nothing to show, one button is enough */
     $('askno').hidden = !tab;
