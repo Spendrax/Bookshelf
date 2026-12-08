@@ -6,6 +6,11 @@
    meanwhile, and puts it back after). ---------- */
 {
   const petName = () => (look.petName || '').trim() || L('your animal');
+  /* a sentence that starts with the name ("your animal finished…") gets its capital letter */
+  const Ln = (k, o) => {
+    const t = L(k, o);
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  };
   const totalMin = () => sessions.reduce((s, x) => s + (+x.min || 0), 0);
   const pb = () => {
     if (!goals.petBook || typeof goals.petBook !== 'object') {
@@ -27,12 +32,12 @@
     const want = books.filter((x) => st(x) === 'want'),
       pick = want[Math.floor(Math.random() * want.length)];
     unlockPop(
-      '📖 ' + L('{name} finished its book!', { name: petName() }),
+      '📖 ' + Ln('{name} finished its book!', { name: petName() }),
       pick
         ? [
             [
               pick.title,
-              L('{name} thinks you’d love this one next. It’s on your Want to read shelf.', {
+              Ln('{name} thinks you’d love this one next. It’s on your Want to read shelf.', {
                 name: petName(),
               }),
             ],
@@ -73,7 +78,7 @@
         'p',
         'sub mine',
         '📖 ' +
-          L('{name} reads with you: {p}% of its book', { name: petName(), p: pct }) +
+          Ln('{name} reads with you: {p}% of its book', { name: petName(), p: pct }) +
           (b.done ? ' · ' + L('{n} finished', { n: b.done }) : ''),
       ),
     );
@@ -143,7 +148,7 @@
           () =>
             toast(
               '🎭 ' +
-                L('{name} dressed up for “{t}”: a {c}!', { name: petName(), t: book.title, c: L(cos[1]) }),
+                Ln('{name} dressed up for “{t}”: a {c}!', { name: petName(), t: book.title, c: L(cos[1]) }),
             ),
           1500,
         );
