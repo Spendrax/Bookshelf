@@ -425,3 +425,100 @@ body.grown-gold .scene > .case:not(.small) {
   text-overflow: ellipsis;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
 }
+
+/* ---------- the mailbox by the window (js/46-mailbox.js) ---------- */
+.mailbox {
+  position: absolute;
+  left: -86px;
+  bottom: -24px;
+  width: 46px;
+  height: 54px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  z-index: 3;
+  -webkit-tap-highlight-color: transparent;
+}
+.mailbox svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+/* the flag lies down, and goes up when a postcard is waiting */
+.mailbox .flag {
+  transform-box: view-box;
+  transform-origin: 52px 40px;
+  rotate: 90deg;
+  transition: rotate 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.mailbox.mail .flag {
+  rotate: 0deg;
+}
+.mailbox.mail {
+  animation: mailbob 2.4s ease-in-out infinite;
+}
+@keyframes mailbob {
+  50% {
+    translate: 0 -2px;
+  }
+}
+.pclist {
+  display: grid;
+  gap: 12px;
+  max-height: 55vh;
+  overflow: auto;
+  margin-top: 10px;
+  text-align: left;
+}
+.pcard {
+  background: #fbf3e6;
+  color: #3a2416;
+  border-radius: 6px;
+  padding: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  rotate: -1deg;
+}
+.pcard:nth-child(even) {
+  rotate: 1deg;
+}
+.pcard img {
+  width: 100%;
+  border-radius: 4px;
+  display: block;
+}
+.pcard p {
+  margin: 6px 2px 2px;
+  font: italic 15px/1.35 Georgia, serif;
+}
+.pcard small {
+  opacity: 0.65;
+}
+.pcpad canvas {
+  width: 100%;
+  aspect-ratio: 12 / 7;
+  border-radius: 6px;
+  display: block;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+.pctools {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 6px 0;
+}
+.pccol {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  padding: 0;
+}
+.pcclr {
+  margin-left: auto;
+}
+/* reading together (js/47-read-together.js): your partner's animal sits on the rug beside yours */
+.ppet.visitor.reader.in {
+  right: 30%;
+}

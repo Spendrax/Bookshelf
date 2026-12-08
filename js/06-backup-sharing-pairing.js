@@ -330,6 +330,9 @@ const shareJson = () =>
           recs: typeof myRecs === 'function' ? myRecs().slice(-20) : [],
           /* notes left at a page, shown to them when they get there */
           pnotes: typeof pnotesMine === 'function' ? pnotesMine() : [],
+          /* postcards for them, and whether you're reading right now */
+          cards: typeof myCards === 'function' ? myCards() : [],
+          now: typeof readingNow === 'function' ? readingNow() : null,
           goals,
           sessions: sessions.slice(-600),
           look: {
