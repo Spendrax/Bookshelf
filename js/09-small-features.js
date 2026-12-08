@@ -796,7 +796,7 @@ const TOUR = [
   [
     '↔️',
     'Turn around the room',
-    'Swipe left or right: one wall has your reading goal, streak and quotes, the other has your stats.',
+    'Swipe left or right, or tap the 🎯 Goals and 📊 Stats buttons at the top. Left: your reading goal, streak and quotes. Right: your stats. Watch the room turn!',
   ],
   [
     '\u{1F43E}',
@@ -831,6 +831,29 @@ function tourDraw() {
   $('tourskip').textContent = L('Skip');
   $('tourskip').style.visibility = tourI === TOUR.length - 1 ? 'hidden' : '';
   $('tournext').textContent = L(tourI === TOUR.length - 1 ? 'Start' : 'Next');
+  tourTurnDemo();
+}
+/* on "Turn around the room", the room shows it: it turns to Goals, then to Stats, then back, and the two buttons
+   at the top light up as it goes */
+let tourDemo = [];
+function tourTurnDemo() {
+  tourDemo.forEach(clearTimeout);
+  tourDemo = [];
+  if (TOUR[tourI][1] !== 'Turn around the room') {
+    if (view !== 'room' && $('tourov').classList.contains('on')) go(0);
+    return;
+  }
+  const step = (ms, f) => tourDemo.push(setTimeout(f, ms));
+  const glow = (id) => {
+    const b = $(id);
+    b.classList.remove('czpulse');
+    void b.offsetWidth;
+    b.classList.add('czpulse');
+  };
+  step(700, () => (glow('goalsbtn'), go(-1)));
+  step(2600, () => go(0));
+  step(3900, () => (glow('statsbtn'), go(1)));
+  step(5800, () => go(0));
 }
 function tourOpen() {
   tourI = 0;
@@ -839,6 +862,8 @@ function tourOpen() {
   setTimeout(() => $('tournext').focus(), 60);
 }
 function tourClose() {
+  tourDemo.forEach(clearTimeout);
+  if (view !== 'room') go(0);
   $('tourov').classList.remove('on');
   try {
     localStorage.setItem('bookshelf-tour', '1');
