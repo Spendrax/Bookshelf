@@ -500,3 +500,14 @@ body.grown-gold .scene > .case:not(.small) {
 .ppet.visitor.reader.in {
   right: 30%;
 }
+
+/* the floor is always tall enough for what stands on it (the didn’t-finish box reaches about 140 px down):
+   with a long room it used to stop at 70 px, and the wall showed under it */
+#roomv > .floor,
+.floor:has(> .crate) {
+  min-height: 152px;
+}
+/* at night the basket takes the visitor's usual spot: it stops a little before it */
+body.bedtime .ppet.visitor.in:not(.reader) {
+  right: 30%;
+}
