@@ -123,11 +123,21 @@
     return null;
   };
   const SEEN = 'bookshelf-costumes';
+  /* they can be turned off: Customize › Animal › Book costumes */
+  OPTS.push({
+    k: 'costume',
+    l: 'Book costumes',
+    i: [
+      ['on', 'On', {}],
+      ['off', 'Off', {}],
+    ],
+  });
+  CZ_TABS.find((t) => t[0] === 'pet')[2].splice(CZ_TABS.find((t) => t[0] === 'pet')[2].indexOf('_wear') + 1, 0, 'costume');
   const pa = petAcc;
   petAcc = function () {
     const r = pa.apply(this, arguments);
     try {
-      const found = costume(),
+      const found = sid('costume') === 'on' && costume(),
         c = document.querySelector('#catw .cat'),
         h = PETBODY[sid('pet')];
       if (!found || !c || !h) return r;
