@@ -53,7 +53,20 @@
       busy = false;
     }
   }
-  const redraw = () => view === 'goals' && renderGoals();
+  /* the wall is drawn again from scratch (a new tab, or fresh numbers from the server): it's kept from shrinking
+     meanwhile, so the view stays right where you were instead of sliding down the wall */
+  const redraw = () => {
+    if (view !== 'goals') return;
+    const body = $('glbody'),
+      keep = [[document.scrollingElement, document.scrollingElement.scrollTop]];
+    for (let n = body; n; n = n.parentElement) keep.push([n, n.scrollTop]);
+    body.style.minHeight = body.offsetHeight + 'px';
+    renderGoals();
+    const back = () => keep.forEach(([n, t]) => n.scrollTop !== t && (n.scrollTop = t));
+    back();
+    requestAnimationFrame(back);
+    setTimeout(() => (body.style.minHeight = ''), 800);
+  };
   /* your place on the board travels with your backup, so a new phone or a cleared browser keeps your nickname */
   window.lbKeep = () => {
     const s = get();
@@ -175,7 +188,13 @@
         if (rows.length) sec.append(ol);
         else sec.append(el('p', 'sub', wk && d.top ? L('No hearts earned this week yet.') : L('Loading…')));
         if (s.down)
-          sec.append(el('p', 'sub lbdown', '⚠ ' + L('The leaderboard isn’t answering right now: this is the last list it sent.')));
+          sec.append(
+            el(
+              'p',
+              'sub lbdown',
+              '⚠ ' + L('The leaderboard isn’t answering right now: this is the last list it sent.'),
+            ),
+          );
         if (!wk && d.rank && d.rank > 20)
           sec.append(el('p', 'sub', L('You are #{r} of {n}', { r: d.rank, n: d.count })));
         const b = el('button', 'lbleave', L('Leave the leaderboard'));

@@ -11,6 +11,7 @@
     purr: ['sounds/fx-purr.mp3', 0.7],
     boof: ['sounds/fx-woof.mp3', 0.55],
     yip: ['sounds/fx-yip.mp3', 0.55],
+    oink: ['sounds/fx-oink.mp3', 0.5],
     chirp: ['sounds/fx-chirp.mp3', 0.55],
     hoot: ['sounds/fx-hoot.mp3', 0.6],
     unlock: ['sounds/fx-unlock.mp3', 0.5],
@@ -44,7 +45,9 @@
     loadAll();
     /* no recording yet: the phone-made one (the owl and the unlock chime borrow the bird's) */
     if (!b)
-      return synth(kind === 'hoot' || kind === 'unlock' ? 'chirp' : /^dragon|yip/.test(kind) ? 'pop' : kind);
+      return synth(
+        kind === 'hoot' || kind === 'unlock' ? 'chirp' : /^dragon|yip|oink/.test(kind) ? 'pop' : kind,
+      );
     if (AC.state === 'suspended') AC.resume();
     const g = AC.createGain(),
       src = AC.createBufferSource();
@@ -56,7 +59,7 @@
   };
   /* tapping the animal again and again: its sound plays on the first tap, stays quiet while you keep going,
      and plays once more when you stop */
-  const ANIMAL = /^(purr|boof|yip|chirp|hoot|dragon-)/;
+  const ANIMAL = /^(purr|boof|yip|oink|chirp|hoot|dragon-)/;
   let lastTap = 0,
     endT = 0;
   const play = sfx;

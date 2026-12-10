@@ -41,11 +41,13 @@
               ? 'chirp'
               : pt === 'owl'
                 ? 'hoot'
-                : pt === 'fox'
-                  ? 'yip'
-                  : pt === 'dog'
-                    ? 'boof'
-                    : 'pop',
+                : pt === 'bunny'
+                  ? 'oink'
+                  : pt === 'fox'
+                    ? 'yip'
+                    : pt === 'dog'
+                      ? 'boof'
+                      : 'pop',
       );
     } catch (e) {}
   };
