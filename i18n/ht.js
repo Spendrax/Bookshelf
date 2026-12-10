@@ -102,3 +102,5 @@ Object.assign(TR.ht, {"Mailbox": "Bwat lèt", "Start over": "Rekòmanse", "A few
 Object.assign(TR.ht, {"Mailbox colour": "Koulè bwat lèt la"});
 
 Object.assign(TR.ht, {"Book costumes": "Kostim liv"});
+
+Object.assign(TR.ht, {"House scarf": "Echap kay", "Mockingjay pin": "Bwòch zwazo mokè", "Flight goggles": "Linèt vòl", "Camp necklace": "Kolye kan an", "Gold sigil": "Sele lò", "A new outfit: {c}!": "Yon nouvo rad: {c}!", "Put it on": "Mete l", "Not now": "Pa kounye a", "Because you’re reading “{t}”. It’s with the other outfits in Customize › Animal.": "Paske w ap li « {t} ». Li avèk lòt rad yo nan Pèsonalize › Bèt."});

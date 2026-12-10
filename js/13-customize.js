@@ -190,7 +190,6 @@ const CZ_AT = {
   _acc: '#catw',
   bowls: '#bowls',
   _deco: '.pdeco',
-  costume: '#catw',
   mailc: '.pmail',
   _friend: '#friend',
 };
@@ -367,7 +366,6 @@ function czThumb(k, id, v) {
   } else if (k === 'petmove') em(id === 'full' ? '\u{1F43E}' : '\u{1F4A4}');
   else if (k === 'sound') em(id === 'on' ? '\u{1F514}' : '\u{1F515}');
   else if (k === 'buzz') em(id === 'on' ? '✋' : '—');
-  else if (k === 'costume') em(id === 'on' ? '🎭' : '—');
   else if (k === 'mailc') i.innerHTML = '<svg viewBox="4 4 38 48" width="40" height="44">' + mailSvg(id) + '</svg>';
   else i.textContent = '';
   /* the still pictures in the drawer don't need to breathe or blink */
@@ -576,7 +574,14 @@ buildPanel = function () {
         czGroup(
           k,
           L('Outfit'),
-          [['', L('None')], ...WEARS.map((x) => [x[0], L(x[1]), null, 'h' + x[3]])],
+          [
+            ['', L('None')],
+            /* book costumes only once a book has unlocked them (js/45-reading-buddy.js) */
+            ...WEARS.reduce(
+              (o, x) => (typeof wearShown !== 'function' || wearShown(x) ? o.concat([[x[0], L(x[1]), null, 'h' + x[3]]]) : o),
+              [],
+            ),
+          ],
           wearOk(w) ? w[0] : '',
           (v) => setOwn('_wear', v, petAcc),
         ),

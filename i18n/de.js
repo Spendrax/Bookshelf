@@ -102,3 +102,5 @@ Object.assign(TR.de, {"Mailbox": "Briefkasten", "Start over": "Neu anfangen", "A
 Object.assign(TR.de, {"Mailbox colour": "Farbe des Briefkastens"});
 
 Object.assign(TR.de, {"Book costumes": "Buchkostüme"});
+
+Object.assign(TR.de, {"House scarf": "Hausschal", "Mockingjay pin": "Spotttölpel-Brosche", "Flight goggles": "Fliegerbrille", "Camp necklace": "Camp-Halskette", "Gold sigil": "Goldsiegel", "A new outfit: {c}!": "Ein neues Outfit: {c}!", "Put it on": "Anziehen", "Not now": "Nicht jetzt", "Because you’re reading “{t}”. It’s with the other outfits in Customize › Animal.": "Weil du „{t}“ liest. Es ist bei den anderen Outfits unter Anpassen › Tier."});
