@@ -289,13 +289,15 @@ cat.onclick = () => {
   try {
     const pt = sid('pet');
     sfx(
-      pt === 'cat'
-        ? 'purr'
-        : pt === 'bird' || pt === 'owl'
-          ? 'chirp'
-          : pt === 'dog' || pt === 'fox'
-            ? 'boof'
-            : 'pop',
+      pt === 'dragon'
+        ? 'dragon-tap'
+        : pt === 'cat'
+          ? 'purr'
+          : pt === 'bird' || pt === 'owl'
+            ? 'chirp'
+            : pt === 'dog' || pt === 'fox'
+              ? 'boof'
+              : 'pop',
     );
   } catch (e) {}
   const woke = catw.classList.contains('sleeping');
@@ -832,7 +834,13 @@ const OPTS = [
       [
         'black',
         'Black',
-        { '--th1': '#1c1c1f', '--th2': '#0a0a0b', '--th3': '#f2f2f2', '--th4': '#ff5a4a', '--ths': '#f2f2f2' },
+        {
+          '--th1': '#1c1c1f',
+          '--th2': '#0a0a0b',
+          '--th3': '#f2f2f2',
+          '--th4': '#ff5a4a',
+          '--ths': '#f2f2f2',
+        },
       ],
       ['brass', 'Brass', { '--th1': '#f6ecd2', '--th2': '#b08a3e', '--th3': '#3a2e14', '--th4': '#8a5a12' }],
       ['mint', 'Mint', { '--th1': '#e3f3ea', '--th2': '#6fae8f', '--th3': '#1f4635', '--th4': '#e07a5f' }],

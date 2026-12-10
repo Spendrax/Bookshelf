@@ -28,19 +28,22 @@
         setTimeout(() => h.remove(), 1150);
       }, i * 120);
   };
-  const sound = () => {
+  /* the dragon has its own growl for each moment: 'hi' (welcome back), 'cheer' (a finished book), 'pet' (held) */
+  const sound = (dr) => {
     try {
       const pt = sid('pet');
       sfx(
-        pt === 'cat'
-          ? 'purr'
-          : pt === 'bird'
-            ? 'chirp'
-            : pt === 'owl'
-              ? 'hoot'
-              : pt === 'dog'
-                ? 'boof'
-                : 'pop',
+        pt === 'dragon'
+          ? 'dragon-' + dr
+          : pt === 'cat'
+            ? 'purr'
+            : pt === 'bird'
+              ? 'chirp'
+              : pt === 'owl'
+                ? 'hoot'
+                : pt === 'dog'
+                  ? 'boof'
+                  : 'pop',
       );
     } catch (e) {}
   };
@@ -110,7 +113,7 @@
     /* a long time away: a bigger welcome */
     restart(away >= 3 ? 'cheer2' : 'cheer');
     sparkle(away >= 3 ? 6 : 3, ['♥']);
-    sound();
+    sound('hi');
     catw.querySelectorAll('.psay').forEach((x) => x.remove());
     const b = el('b', 'psay', says);
     catw.append(b);
@@ -130,7 +133,7 @@
     catw.classList.remove('sleeping', 'waiting');
     restart(big || readCount() >= 50 ? 'cheer2' : 'cheer');
     sparkle(big ? 8 : 5, big ? ['✨', '⭐', '♥', '\u{1F389}'] : ['✨', '♥']);
-    sound();
+    sound('cheer');
     petNext(4000);
   }
   /* one save can report the same finished book twice (the last page moves it, then the save itself): celebrate once */
@@ -150,7 +153,9 @@
           grow();
           unlockPop('🎉 ' + L('Your animal grew up!'), [['', L('You have read {n} books.', { n })]]);
         } else if ((before < 25 && n >= 25) || (before < 50 && n >= 50))
-          unlockPop('🎉 ' + L('Your animal learned a new trick!'), [['', L('You have read {n} books.', { n })]]);
+          unlockPop('🎉 ' + L('Your animal learned a new trick!'), [
+            ['', L('You have read {n} books.', { n })],
+          ]);
       }, 350);
     }, 900);
   }
@@ -197,7 +202,7 @@
       clearTimeout(petT);
       catw.classList.remove('sleeping', 'waiting');
       catw.classList.add('purr');
-      sound();
+      sound('pet');
       if (navigator.vibrate) navigator.vibrate(8);
       sparkle(1, ['♥']);
       purrI = setInterval(() => sparkle(1, ['♥']), 520);

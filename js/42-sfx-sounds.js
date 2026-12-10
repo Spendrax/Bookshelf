@@ -13,6 +13,11 @@
     chirp: ['sounds/fx-chirp.mp3', 0.55],
     hoot: ['sounds/fx-hoot.mp3', 0.6],
     unlock: ['sounds/fx-unlock.mp3', 0.5],
+    /* the dragon: a snarl when tapped, a rumble when held, a roar for a finished book, a growl hello */
+    'dragon-tap': ['sounds/fx-dragon-tap.mp3', 0.55],
+    'dragon-pet': ['sounds/fx-dragon-pet.mp3', 0.5],
+    'dragon-cheer': ['sounds/fx-dragon-cheer.mp3', 0.55],
+    'dragon-hi': ['sounds/fx-dragon-hi.mp3', 0.55],
   };
   const bufs = {};
   let started = false;
@@ -37,7 +42,8 @@
       b = f && bufs[f[0]];
     loadAll();
     /* no recording yet: the phone-made one (the owl and the unlock chime borrow the bird's) */
-    if (!b) return synth(kind === 'hoot' || kind === 'unlock' ? 'chirp' : kind);
+    if (!b)
+      return synth(kind === 'hoot' || kind === 'unlock' ? 'chirp' : /^dragon/.test(kind) ? 'pop' : kind);
     if (AC.state === 'suspended') AC.resume();
     const g = AC.createGain(),
       src = AC.createBufferSource();
