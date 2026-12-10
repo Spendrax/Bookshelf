@@ -53,6 +53,21 @@
     src.connect(g);
     src.start();
   };
+  /* tapping the animal again and again: its sound plays on the first tap, stays quiet while you keep going,
+     and plays once more when you stop */
+  const ANIMAL = /^(purr|boof|chirp|hoot|dragon-)/;
+  let lastTap = 0,
+    endT = 0;
+  const play = sfx;
+  sfx = function (kind) {
+    if (!ANIMAL.test(kind)) return play(kind);
+    const now = Date.now(),
+      busy = now - lastTap < 1000;
+    lastTap = now;
+    clearTimeout(endT);
+    if (!busy) return play(kind);
+    endT = setTimeout(() => play(kind), 1000);
+  };
   /* fetched a few seconds after the app opens, so they're ready for the first tap */
   setTimeout(() => sid('sound') === 'on' && loadAll(), 3000);
 }
