@@ -295,9 +295,11 @@ cat.onclick = () => {
           ? 'purr'
           : pt === 'bird' || pt === 'owl'
             ? 'chirp'
-            : pt === 'dog' || pt === 'fox'
-              ? 'boof'
-              : 'pop',
+            : pt === 'fox'
+              ? 'yip'
+              : pt === 'dog'
+                ? 'boof'
+                : 'pop',
     );
   } catch (e) {}
   const woke = catw.classList.contains('sleeping');
