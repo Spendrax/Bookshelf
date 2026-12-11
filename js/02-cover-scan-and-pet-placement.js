@@ -287,22 +287,7 @@ const cat = document.querySelector('.cat');
 cat.onclick = () => {
   if (petDragged) return;
   try {
-    const pt = sid('pet');
-    sfx(
-      pt === 'dragon'
-        ? 'dragon-tap'
-        : pt === 'cat'
-          ? 'purr'
-          : pt === 'bird' || pt === 'owl'
-            ? 'chirp'
-            : pt === 'bunny'
-              ? 'oink'
-              : pt === 'fox'
-                ? 'yip'
-                : pt === 'dog'
-                  ? 'boof'
-                  : 'pop',
-    );
+    animalSfx(sid('pet'));
   } catch (e) {}
   const woke = catw.classList.contains('sleeping');
   if (woke) {

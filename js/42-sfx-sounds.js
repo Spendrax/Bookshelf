@@ -12,6 +12,8 @@
     boof: ['sounds/fx-woof.mp3', 0.55],
     yip: ['sounds/fx-yip.mp3', 0.55],
     oink: ['sounds/fx-oink.mp3', 0.5],
+    'bloop-turtle': ['sounds/fx-bloop-turtle.mp3', 0.5],
+    'bloop-axolotl': ['sounds/fx-bloop-axolotl.mp3', 0.5],
     chirp: ['sounds/fx-chirp.mp3', 0.55],
     hoot: ['sounds/fx-hoot.mp3', 0.6],
     unlock: ['sounds/fx-unlock.mp3', 0.5],
@@ -46,7 +48,11 @@
     /* no recording yet: the phone-made one (the owl and the unlock chime borrow the bird's) */
     if (!b)
       return synth(
-        kind === 'hoot' || kind === 'unlock' ? 'chirp' : /^dragon|yip|oink/.test(kind) ? 'pop' : kind,
+        kind === 'hoot' || kind === 'unlock'
+          ? 'chirp'
+          : /^(dragon|yip|oink|croak|bloop)/.test(kind)
+            ? 'pop'
+            : kind,
       );
     if (AC.state === 'suspended') AC.resume();
     const g = AC.createGain(),
@@ -58,21 +64,23 @@
     src.start();
   };
   /* the sound a tapped animal makes, for the other animals in the room too (the second animal, your partner's) */
-  window.animalSfx = (pt) =>
-    sfx(
-      {
-        dragon: 'dragon-tap',
-        cat: 'purr',
-        bird: 'chirp',
-        owl: 'hoot',
-        fox: 'yip',
-        bunny: 'oink',
-        dog: 'boof',
-      }[pt] || 'pop',
-    );
+  /* each animal's own sound; the dragon has one per moment: 'tap', 'pet' (held), 'cheer' (a finished book), 'hi' */
+  const ANSFX = {
+    cat: 'purr',
+    dog: 'boof',
+    bird: 'chirp',
+    owl: 'hoot',
+    fox: 'yip',
+    bunny: 'oink',
+    hedgehog: 'oink',
+    frog: 'croak',
+    turtle: 'bloop-turtle',
+    axolotl: 'bloop-axolotl',
+  };
+  window.animalSfx = (pt, dr) => sfx(pt === 'dragon' ? 'dragon-' + (dr || 'tap') : ANSFX[pt] || 'pop');
   /* tapping the animal again and again: its sound plays on the first tap, stays quiet while you keep going,
      and plays once more when you stop */
-  const ANIMAL = /^(purr|boof|yip|oink|chirp|hoot|dragon-)/;
+  const ANIMAL = /^(purr|boof|yip|oink|croak|bloop|chirp|hoot|dragon-)/;
   let lastTap = 0,
     endT = 0;
   const play = sfx;

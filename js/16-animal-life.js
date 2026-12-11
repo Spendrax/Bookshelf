@@ -31,24 +31,7 @@
   /* the dragon has its own growl for each moment: 'hi' (welcome back), 'cheer' (a finished book), 'pet' (held) */
   const sound = (dr) => {
     try {
-      const pt = sid('pet');
-      sfx(
-        pt === 'dragon'
-          ? 'dragon-' + dr
-          : pt === 'cat'
-            ? 'purr'
-            : pt === 'bird'
-              ? 'chirp'
-              : pt === 'owl'
-                ? 'hoot'
-                : pt === 'bunny'
-                  ? 'oink'
-                  : pt === 'fox'
-                    ? 'yip'
-                    : pt === 'dog'
-                      ? 'boof'
-                      : 'pop',
-      );
+      animalSfx(sid('pet'), dr);
     } catch (e) {}
   };
 
