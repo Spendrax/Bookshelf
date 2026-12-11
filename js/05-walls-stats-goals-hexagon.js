@@ -428,7 +428,10 @@ function turnStart() {
     const f = fEl(e);
     if (f) f.style.minHeight = '';
     if (fvis && f) {
-      f.style.minHeight = Math.ceil(innerHeight - ftop) + 'px';
+      /* never shorter than its own smallest height: the room's floor has to stay tall enough for the "Didn't finish"
+         crate, or the crate hangs below it and you can scroll down to the wall under the floor */
+      f.style.minHeight =
+        Math.max(parseFloat(getComputedStyle(f).minHeight) || 0, Math.ceil(innerHeight - ftop)) + 'px';
       e.scrollTop = e.scrollHeight;
       e.scrollTop += f.getBoundingClientRect().top - ftop;
     } else {
