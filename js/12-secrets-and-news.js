@@ -22,6 +22,10 @@ const dragonOn = () => {
 function petOk(id) {
   return id !== 'dragon' || dragonOn();
 }
+/* whether the Colour choice paints this animal */
+function coatFree(id) {
+  return id !== 'dragon';
+}
 /* new book decorations get a toast; the first dragon book brings an egg, and a little quiz (or your own pick) gives the dragon's color */
 /* ---------- silver spirit: after reading Harry Potter, a quiz finds your spirit animal and it can glow silver-blue ---------- */
 const spiritOn = () => {
@@ -126,10 +130,6 @@ const NEWS = {
   items: [
     '🥚 8 new secret animals are hiding in your books, like the dragon. Read the right ones to find them!',
     '🔊 Real sounds for more animals: the dragon, fox, bunny, hedgehog, frog, turtle and axolotl.',
-    '💌 A mailbox by the window: send your partner postcards with a note and a little drawing. And when you both read at the same time, their animal comes to read on your rug!',
-    '📖 Your animal reads with you now: a page for each minute you read. When it finishes its book, it picks one from your Want to read shelf for you. And it dresses up for some books you’re reading!',
-    '🏆 Hall of fame: open a book you loved and put it on your floating shelf of all-time favourites (5 at most). And the room grows as you read: a ladder at 100 books, an armchair at 250, a gold trim at 500.',
-    '🌙 Cozy life: your animal sleeps in a basket at night and stretches in the morning, rain drops and frost on the window follow the real weather, gentle vibrations, and 4 new badges.',
   ],
 };
 const NEWSK = 'bookshelf-news';

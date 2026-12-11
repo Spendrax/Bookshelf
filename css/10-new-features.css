@@ -605,3 +605,7 @@ body.bedtime .ppet.visitor.in:not(.reader) {
   stroke-width: 0.6;
   stroke-opacity: 0.55;
 }
+/* the unicorn's tail hangs from its rump, so it swings from the top */
+.cat .unicorn .tail {
+  transform-origin: 0 0;
+}

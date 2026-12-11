@@ -506,7 +506,8 @@ buildPanel = function () {
     const o = OPTS.find((x) => x.k === k);
     if (o) {
       if ((k === 'coat' || k === 'bowls' || k === 'petmove') && sid('pet') === 'none') return;
-      if (k === 'coat' && sid('pet') === 'dragon') return;
+      /* animals with colours of their own (the dragon, and some secret ones: js/48) have no Colour choice */
+      if (k === 'coat' && !coatFree(sid('pet'))) return;
       if (k === 'pot' && sid('plant') === 'none') return;
       if (k === 'clockc' && sid('clock') === 'none') return;
       if (k === 'thermc' && sid('therm') === 'none') return;
@@ -625,7 +626,7 @@ buildPanel = function () {
         };
         l.append(ni);
         out.append(l);
-        if (ok !== 'dragon')
+        if (coatFree(ok))
           out.append(
             czGroup(
               '_fcoat',

@@ -143,7 +143,7 @@
       60,
       'pop',
       /unicorn|fairy ?tale|once upon a|cinderella|snow white|sleeping beauty|ella enchanted|stardust|beauty and the beast/,
-      '',
+      'Romance+Fantasy',
       '🦄 Something with a sparkly horn is peeking out from behind your books… a unicorn!',
     ],
     [
@@ -238,9 +238,21 @@
       [28, 30, 0.9, 0],
     ],
   };
+  /* these keep their own colours (a blue raven or an orange ghost would look wrong): the Colour choice is hidden
+     for them and doesn't reach their drawing. The phoenix (flames), unicorn (mane), sprite (dress) and robot can be
+     recoloured. */
+  const OWNCOLOUR = ['kitsune', 'ghostcat', 'raven', 'hellhound'];
+  const cf = coatFree;
+  coatFree = (id) => !OWNCOLOUR.includes(id) && cf(id);
   const petOpts = OPTS.find((o) => o.k === 'pet').i;
   SECRET.forEach(([id, name, colours, way, speed, sound]) => {
-    ANIMALS[id] = [colours, DRAW[id] || ''];
+    ANIMALS[id] = [
+      colours +
+        (OWNCOLOUR.includes(id)
+          ? ';--cat:initial;--cat-st:initial;--cat-eye:initial;--cat-nose:initial'
+          : ''),
+      DRAW[id] || '',
+    ];
     if (id === 'kitsune') Object.defineProperty(ANIMALS.kitsune, 1, { get: kitsune });
     petOpts.splice(petOpts.length - 1, 0, [id, name, {}]);
     PETNAME[id] = [name.toLowerCase(), '✨'];
@@ -255,12 +267,13 @@
   const found = () => (Array.isArray(goals.secretPets) ? goals.secretPets : []);
   const pOk = petOk;
   petOk = (id) => (SECRET.some((s) => s[0] === id) ? found().includes(id) : pOk(id));
+  /* a genre brings it after 3 books ("Romance+Fantasy": books that are both, romantasy) */
+  const inGenre = (b, g) =>
+    st(b) === 'read' &&
+    typeof bookGenres === 'function' &&
+    g.split('+').every((x) => bookGenres(b).includes(x));
   const genreBook = (g) =>
-    g &&
-    books.filter((b) => st(b) === 'read' && typeof bookGenres === 'function' && bookGenres(b).includes(g))
-      .length >= 3
-      ? books.find((b) => st(b) === 'read' && bookGenres(b).includes(g))
-      : null;
+    g && books.filter((b) => inGenre(b, g)).length >= 3 ? books.find((b) => inGenre(b, g)) : null;
   const bookFor = (rx, g) =>
     books.find(
       (b) =>
@@ -293,6 +306,8 @@
         );
         if (yes) {
           look.pet = id;
+          /* in its own colours first (a colour picked for another animal would turn the phoenix blue) */
+          look.coat = 'def';
           czSaveLook();
           try {
             applyLook();
@@ -316,23 +331,25 @@
   /* the raven takes a shiny decoration now and then (only for show: nothing is changed or saved),
      and gives it back when you tap it */
   let loot = null;
-  setInterval(() => {
-    if (loot || sid('pet') !== 'raven' || view !== 'room' || document.hidden || Math.random() > 0.3) return;
-    const ds = [...document.querySelectorAll('#roomv .pdeco:not(.stolen)')];
-    if (!ds.length) return;
-    loot = ds[Math.floor(Math.random() * ds.length)];
-    loot.classList.add('stolen');
-    catw.classList.add('rvloot');
-    toast('🪶 ' + L('{name} took something shiny! Tap it to get it back.', { name: petName() }));
-  }, 60000);
   const petName = () => (look.petName || '').trim() || L('The raven');
-  document.querySelector('.cat').addEventListener('click', () => {
+  const giveBack = (quiet) => {
     if (!loot) return;
     loot.classList.remove('stolen');
-    catw.classList.remove('rvloot');
     loot = null;
-    toast('✨ ' + L('{name} gave it back.', { name: petName() }));
-  });
+    if (!quiet) toast('✨ ' + L('{name} gave it back.', { name: petName() }));
+  };
+  window.ravenSteal = () => {
+    if (loot && (!loot.isConnected || sid('pet') !== 'raven')) giveBack(true);
+    if (loot || sid('pet') !== 'raven' || view !== 'room' || document.hidden) return false;
+    const ds = [...document.querySelectorAll('#roomv .pdeco:not(.stolen)')];
+    if (!ds.length) return false;
+    loot = ds[Math.floor(Math.random() * ds.length)];
+    loot.classList.add('stolen');
+    toast('🪶 ' + L('{name} took something shiny! Tap it to get it back.', { name: petName() }));
+    return true;
+  };
+  setInterval(() => Math.random() < 0.3 && ravenSteal(), 60000);
+  document.querySelector('.cat').addEventListener('click', () => giveBack(false));
 
   /* the room was first drawn before these animals existed: draw it again, so a secret animal you chose is there */
   try {
