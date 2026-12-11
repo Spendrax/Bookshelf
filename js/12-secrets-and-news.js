@@ -292,7 +292,7 @@ function roomRewards() {
             n._t = setTimeout(() => n.classList.remove('on'), 1800);
           }
           try {
-            sfx('pop');
+            animalSfx(look._friend);
           } catch (e) {}
         };
         wc.append(f);

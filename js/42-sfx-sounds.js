@@ -57,6 +57,19 @@
     src.connect(g);
     src.start();
   };
+  /* the sound a tapped animal makes, for the other animals in the room too (the second animal, your partner's) */
+  window.animalSfx = (pt) =>
+    sfx(
+      {
+        dragon: 'dragon-tap',
+        cat: 'purr',
+        bird: 'chirp',
+        owl: 'hoot',
+        fox: 'yip',
+        bunny: 'oink',
+        dog: 'boof',
+      }[pt] || 'pop',
+    );
   /* tapping the animal again and again: its sound plays on the first tap, stays quiet while you keep going,
      and plays once more when you stop */
   const ANIMAL = /^(purr|boof|yip|oink|chirp|hoot|dragon-)/;

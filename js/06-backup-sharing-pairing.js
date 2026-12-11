@@ -855,7 +855,7 @@ function pPetStart(lk) {
     void svg.getBoundingClientRect();
     svg.classList.add('hop');
     try {
-      sfx('pop');
+      animalSfx(pPet.pet);
     } catch (e) {}
   });
   pPetPlace();
