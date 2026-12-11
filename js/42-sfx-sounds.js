@@ -13,6 +13,7 @@
     yip: ['sounds/fx-yip.mp3', 0.55],
     oink: ['sounds/fx-oink.mp3', 0.5],
     croak: ['sounds/fx-croak.mp3', 0.55],
+    beep: ['sounds/fx-beep.mp3', 0.4],
     'bloop-turtle': ['sounds/fx-bloop-turtle.mp3', 0.5],
     'bloop-axolotl': ['sounds/fx-bloop-axolotl.mp3', 0.5],
     chirp: ['sounds/fx-chirp.mp3', 0.55],
@@ -51,7 +52,7 @@
       return synth(
         kind === 'hoot' || kind === 'unlock'
           ? 'chirp'
-          : /^(dragon|yip|oink|croak|bloop)/.test(kind)
+          : /^(dragon|yip|oink|croak|bloop|beep)/.test(kind)
             ? 'pop'
             : kind,
       );
@@ -66,7 +67,8 @@
   };
   /* the sound a tapped animal makes, for the other animals in the room too (the second animal, your partner's) */
   /* each animal's own sound; the dragon has one per moment: 'tap', 'pet' (held), 'cheer' (a finished book), 'hi' */
-  const ANSFX = {
+  /* shared, so the secret animals (js/48) can add theirs */
+  window.ANSFX = {
     cat: 'purr',
     dog: 'boof',
     bird: 'chirp',
@@ -81,7 +83,7 @@
   window.animalSfx = (pt, dr) => sfx(pt === 'dragon' ? 'dragon-' + (dr || 'tap') : ANSFX[pt] || 'pop');
   /* tapping the animal again and again: its sound plays on the first tap, stays quiet while you keep going,
      and plays once more when you stop */
-  const ANIMAL = /^(purr|boof|yip|oink|croak|bloop|chirp|hoot|dragon-)/;
+  const ANIMAL = /^(purr|boof|yip|oink|croak|bloop|beep|chirp|hoot|dragon-)/;
   let lastTap = 0,
     endT = 0;
   const play = sfx;

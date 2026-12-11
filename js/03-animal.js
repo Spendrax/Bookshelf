@@ -404,7 +404,7 @@ function petAct() {
   {
     const rr = Math.random();
     if (rr < 0.012 && petLeave()) return;
-    if (rr < (sid('pet') === 'dragon' ? 0.3 : 0.05) && petTrip()) return;
+    if (rr < (sid('pet') === 'dragon' || sid('pet') === 'hellhound' ? 0.3 : 0.05) && petTrip()) return;
   }
   const [lo, hi] = petRange(),
     room = hi - lo,

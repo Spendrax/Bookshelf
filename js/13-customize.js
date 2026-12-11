@@ -254,7 +254,7 @@ function czThumb(k, id, v) {
     else em('\u2728');
   } else if (k === '_form') {
     if (!id) none();
-    else em(({ dust: '✨', embers: '🔥', fae: '🌸', stars: '⭐', shade: '🌫' })[id] || '✨');
+    else em({ dust: '✨', embers: '🔥', fae: '🌸', stars: '⭐', shade: '🌫' }[id] || '✨');
   } else if (k === '_dragon') {
     if (!id) none();
     else dot(id, 30, 30);
@@ -366,7 +366,8 @@ function czThumb(k, id, v) {
   } else if (k === 'petmove') em(id === 'full' ? '\u{1F43E}' : '\u{1F4A4}');
   else if (k === 'sound') em(id === 'on' ? '\u{1F514}' : '\u{1F515}');
   else if (k === 'buzz') em(id === 'on' ? '✋' : '—');
-  else if (k === 'mailc') i.innerHTML = '<svg viewBox="4 4 38 48" width="40" height="44">' + mailSvg(id) + '</svg>';
+  else if (k === 'mailc')
+    i.innerHTML = '<svg viewBox="4 4 38 48" width="40" height="44">' + mailSvg(id) + '</svg>';
   else i.textContent = '';
   /* the still pictures in the drawer don't need to breathe or blink */
   i.querySelectorAll('svg *').forEach((e) => {
@@ -517,7 +518,7 @@ buildPanel = function () {
           o.i.reduce((out, it) => {
             /* the dragon and the secret coats only show once a book has unlocked them */
             if (
-              (k !== 'pet' || it[0] !== 'dragon' || dragonOn()) &&
+              (k !== 'pet' || petOk(it[0])) &&
               (k !== 'coat' || typeof coatOk !== 'function' || coatOk(it[0]))
             )
               out.push([it[0], L(it[1]), it[2]]);
@@ -578,7 +579,10 @@ buildPanel = function () {
             ['', L('None')],
             /* book costumes only once a book has unlocked them (js/45-reading-buddy.js) */
             ...WEARS.reduce(
-              (o, x) => (typeof wearShown !== 'function' || wearShown(x) ? o.concat([[x[0], L(x[1]), null, 'h' + x[3]]]) : o),
+              (o, x) =>
+                typeof wearShown !== 'function' || wearShown(x)
+                  ? o.concat([[x[0], L(x[1]), null, 'h' + x[3]]])
+                  : o,
               [],
             ),
           ],
@@ -595,7 +599,7 @@ buildPanel = function () {
           [
             ['', L('None')],
             ...OPTS.find((x) => x.k === 'pet').i.reduce((out, x) => {
-              if (ANIMALS[x[0]] && x[0] !== sid('pet') && (x[0] !== 'dragon' || dragonOn()))
+              if (ANIMALS[x[0]] && x[0] !== sid('pet') && petOk(x[0]))
                 out.push([x[0], L(x[1]), null, FRIEND_AT]);
               return out;
             }, []),

@@ -511,3 +511,97 @@ body.grown-gold .scene > .case:not(.small) {
 body.bedtime .ppet.visitor.in:not(.reader) {
   right: 30%;
 }
+
+/* ---------- secret animals (js/48-secret-animals.js) ---------- */
+/* the ghost cat and the fae sprite float instead of standing; the ghost is see-through and glows (more at night) */
+.cat .gcat .gfl,
+.cat .sprite .gfl {
+  animation: gfloat 2.6s ease-in-out infinite alternate;
+}
+@keyframes gfloat {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-3px);
+  }
+}
+.cat .gcat {
+  opacity: 0.68;
+  filter: drop-shadow(0 0 2px rgba(200, 220, 255, 0.7));
+}
+.nightroom .cat .gcat {
+  opacity: 0.8;
+  filter: drop-shadow(0 0 5px rgba(170, 205, 255, 0.95));
+}
+.cat .sprite {
+  filter: drop-shadow(0 0 3px rgba(255, 243, 160, 0.9));
+}
+.cat .sprite .sfwing {
+  transform-box: view-box;
+  transform-origin: 29px 31px;
+  animation: sfflap 0.35s ease-in-out infinite alternate;
+}
+@keyframes sfflap {
+  to {
+    transform: scaleX(0.82);
+  }
+}
+.cat .sprite .sfspark {
+  animation: sfspark 1.6s ease-in-out infinite alternate;
+}
+@keyframes sfspark {
+  to {
+    opacity: 0.2;
+  }
+}
+.cat .phoenix {
+  filter: drop-shadow(0 0 3px rgba(255, 150, 50, 0.7));
+}
+/* the hellhound pup's glowing eyes */
+.cat .hound .eye ellipse {
+  fill: #ff8a1f;
+}
+.cat .hound .eye {
+  filter: drop-shadow(0 0 1.5px #ffb347);
+}
+/* the robot's screen face: happy on a day you read, asleep when it sleeps; its antenna light blinks */
+.cat .robot .rf-h,
+.cat .robot .rf-z {
+  display: none;
+}
+.catw.glad .cat .robot .rf-n,
+.catw.sleeping .cat .robot .rf-n,
+.catw.sleeping .cat .robot .rf-h {
+  display: none;
+}
+.catw.glad:not(.sleeping) .cat .robot .rf-h,
+.catw.sleeping .cat .robot .rf-z {
+  display: inline;
+}
+.cat .robot .rlight {
+  animation: rblink 1.8s steps(1) infinite;
+}
+@keyframes rblink {
+  50% {
+    fill: #ffd54a;
+  }
+}
+/* what the raven took fades away until you tap the raven */
+.pdeco {
+  transition: opacity 0.6s;
+}
+.pdeco.stolen {
+  opacity: 0;
+  pointer-events: none;
+}
+/* a faint ember outline, so the black pup still shows in a dark room */
+.cat .hound {
+  filter: drop-shadow(0 0 1.2px rgba(255, 120, 40, 0.55));
+}
+/* the kitsune's tails get a thin line, so each one shows in front of the next */
+.cat .kitsune .tail path {
+  stroke: var(--cat-st, var(--a2));
+  stroke-width: 0.6;
+  stroke-opacity: 0.55;
+}

@@ -135,7 +135,22 @@
   }
 
   /* ---- idle habits, now and then, when it's just standing around ---- */
-  const GROOMERS = ['cat', 'bunny', 'fox', 'frog', 'axolotl', 'owl', 'bird', 'dragon', 'alpaca'];
+  const GROOMERS = [
+    'cat',
+    'bunny',
+    'fox',
+    'frog',
+    'axolotl',
+    'owl',
+    'bird',
+    'dragon',
+    'alpaca',
+    'phoenix',
+    'raven',
+    'kitsune',
+    'ghostcat',
+    'unicorn',
+  ];
   {
     const pa = petAct;
     petAct = function () {
