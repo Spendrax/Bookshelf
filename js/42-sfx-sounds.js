@@ -12,6 +12,7 @@
     boof: ['sounds/fx-woof.mp3', 0.55],
     yip: ['sounds/fx-yip.mp3', 0.55],
     oink: ['sounds/fx-oink.mp3', 0.5],
+    croak: ['sounds/fx-croak.mp3', 0.55],
     'bloop-turtle': ['sounds/fx-bloop-turtle.mp3', 0.5],
     'bloop-axolotl': ['sounds/fx-bloop-axolotl.mp3', 0.5],
     chirp: ['sounds/fx-chirp.mp3', 0.55],
