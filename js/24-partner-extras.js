@@ -174,6 +174,10 @@ const buddyOf = (b) =>
     pp.onclick = (e) => {
       e.stopPropagation();
       hop();
+      /* the sound of whichever animal it is */
+      try {
+        animalSfx(lk.pet);
+      } catch (e) {}
       const h = el('b', 'vheart', '♥');
       pp.append(h);
       setTimeout(() => h.remove(), 1200);

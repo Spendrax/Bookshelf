@@ -609,3 +609,8 @@ body.bedtime .ppet.visitor.in:not(.reader) {
 .cat .unicorn .tail {
   transform-origin: 0 0;
 }
+/* on your partner's side the window sill is marked .psill (where their animal can stand): it keeps the window's own
+   sill size, instead of the 146 px of the old separate sill, which stuck out on the right */
+.window .sill.psill {
+  width: auto;
+}
