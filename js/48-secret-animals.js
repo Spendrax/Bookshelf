@@ -91,10 +91,10 @@
      feathers and embers drifting up from it */
   const PHOENIX =
     '<g class="pose phx"><ellipse cx="30" cy="54.7" rx="13" ry="1.9" fill="rgba(0,0,0,.16)"/>' +
-    '<g class="tail"><path d="M36 40C46 40 54 44 59 52C53 49 48 48 44 49C42 45 39 42 36 40z" fill="#ffb02e"/>' +
+    '<g class="tail"><g transform="translate(0 -3.6)"><path d="M36 40C46 40 54 44 59 52C53 49 48 48 44 49C42 45 39 42 36 40z" fill="#ffb02e"/>' +
     '<path class="c" d="M35 37C46 34 55 36 60 42C54 41 49 42 46 44C43 40 39 38 35 37z"/>' +
     '<path d="M36 42C42 46 46 51 47 56C44 53 41 52 38 52C38 48 37 45 36 42z" fill="#ffd25a"/>' +
-    '<path d="M44 38.6C49 38.4 53 39.4 56 41.4M42 43.4C46 44.6 50 46.8 53 49.6" stroke="#ffe7a0" stroke-width=".5" fill="none" opacity=".7"/></g>' +
+    '<path d="M44 38.6C49 38.4 53 39.4 56 41.4M42 43.4C46 44.6 50 46.8 53 49.6" stroke="#ffe7a0" stroke-width=".5" fill="none" opacity=".7"/></g></g>' +
     '<path d="M27.6 45.4v7.8M32 45.4v7.8" stroke="#8a3a12" stroke-width="1.4" stroke-linecap="round"/>' +
     '<path d="M25.8 53.4h3.6M30.2 53.4h3.6" stroke="#8a3a12" stroke-width="1.2" stroke-linecap="round"/>' +
     '<g class="body"><path class="c" d="M18 30C18 22 26 20 32 26C38 31 40 38 37 43C34 47 24 48 20 44C17 40 17 35 18 30z"/>' +
@@ -103,8 +103,8 @@
     '<path d="M28 31.6C32 30.4 37 31.4 40.6 34M27.6 35C30.6 34.4 33.4 35 35.4 37" stroke="#ffd25a" stroke-width=".6" fill="none" opacity=".75"/></g>' +
     head(
       '22px 27px',
-      '<path d="M19.4 12.4C18 7.6 20 3.4 24 1.2C23 4.2 24 7 26.2 8.2C26 5.2 28 3 31 2C29.2 5 29.2 9 26.4 12.4z" fill="#ffb02e"/>' +
-        '<path class="c" d="M17.2 13.4C15.2 9.4 16 5.4 19.2 3.2C19 6.4 20.2 9.2 22.4 11.2z"/>' +
+      '<path d="M18.6 14.2C18.4 9.4 20.6 5.6 24.6 3.6C24 6.6 25 8.8 27.4 9.8C27.6 7 29.4 5 32.2 4.4C30.6 7.4 30.8 11 28.4 14C27.2 15.8 25.6 16.8 24 17C21.6 16.8 19.6 15.8 18.6 14.2z" fill="#ffb02e"/>' +
+        '<path class="c" d="M16.4 14.6C15 10.8 16.2 7.2 19.4 5.4C19 8.6 20 11.2 22.4 13.2z"/>' +
         '<path class="c" d="M16 24C14 28 18 31 22 30.6L25 27L23 20z"/><circle class="c" cx="18.4" cy="19" r="7"/>' +
         '<path d="M11.8 17.8C9 18.6 7.6 20.8 8.2 23.2C9.4 21.6 11.2 21.4 12.8 21.6z" fill="#f2c14a" stroke="#b8862a" stroke-width=".4" stroke-linejoin="round"/>' +
         '<path d="M18.4 17.2C20.2 16.4 22.4 16.8 24 18.6" stroke="#ffd25a" stroke-width=".9" fill="none" stroke-linecap="round"/>' +
@@ -127,25 +127,21 @@
     `<g class="tail"><path class="c" d="M45 41C50 40 54 35 53 28C55 30 57 34 56 38C55 43 50 46 45 45z"/><path d="M53 28.4C52 24.4 54 21.4 57 20.4C56 23.4 57 26.4 56 29.4z" fill="${EMBER}"/></g>` +
     '<rect class="d" x="40.4" y="42" width="6.4" height="10" rx="2"/><ellipse class="d" cx="43.8" cy="52.8" rx="4.4" ry="2.3"/>' +
     '<rect class="d" x="27.4" y="43" width="6" height="9" rx="2"/><ellipse class="d" cx="30.4" cy="52.8" rx="4.2" ry="2.2"/>' +
-    '<g class="body"><path class="c" d="M25 33.4l1.6-4 2.2 3 1.8-4 2.2 3 1.8-4 2.2 3 1.8-3.4 2 3 1.8-2.2 1.6 3.4z"/>' +
-    '<ellipse class="c" cx="35" cy="40" rx="13.4" ry="9.6"/><path d="M27 44.6q6 3 13 1" stroke="' +
-    EMBER +
-    '" stroke-width=".7" fill="none" opacity=".5"/></g>' +
+    '<g class="body"><path class="c" d="M26.0 34.5 L27.8 29.3 L29.6 32.8 L31.4 28.2 L33.2 32.1 L35.0 27.8 L36.8 32.1 L38.6 28.2 L40.4 32.8 L42.2 29.3 L44.0 34.5 L45.8 31.7 L45.8 40 L26.0 40z"/>' +
+    '<ellipse class="c" cx="35" cy="40" rx="13.4" ry="9.6"/></g>' +
     '<rect class="c" x="34.4" y="42" width="6.6" height="10" rx="2"/><ellipse class="c" cx="37.8" cy="52.8" rx="4.8" ry="2.5"/>' +
     '<rect class="c" x="20.6" y="42" width="7" height="10" rx="2"/><ellipse class="c" cx="23.6" cy="52.8" rx="5.2" ry="2.6"/>' +
     '<path d="M20.4 53.6v-1.4M23.2 54v-1.6M26 53.6v-1.4M34.6 53.6v-1.4M37.6 54v-1.6" stroke="#0c0a0a" stroke-width=".6" stroke-linecap="round"/>' +
     head(
       '21px 34px',
       '<path class="d" d="M12 18.4C13 13.4 17 12.4 19 15.4z"/><ellipse class="c" cx="18" cy="26" rx="11" ry="10"/>' +
-        '<path d="M14.6 17.6l1-4.2 2.2 3.8zM21.4 16.4l2-3.8 1.2 4.2z" fill="#5a2a1a"/>' +
+        '<path d="M14.4 17.8l.8-5 2.8 4.4zM21 16.6l2.6-4.4.8 5z" fill="#9a3c22"/>' +
         '<ellipse class="c2" cx="10.6" cy="30" rx="6.2" ry="4.6"/><ellipse cx="6.4" cy="28.4" rx="2.1" ry="1.6" fill="#0c0a0a"/>' +
         '<path d="M7 32q3 2.4 6 .4" stroke="#0c0a0a" stroke-width=".8" fill="none" stroke-linecap="round"/><path d="M9.4 32.8q1.6 4.4 3.4.2z" fill="#e46a78"/>' +
         '<g class="eye"><ellipse cx="12.6" cy="24.4" rx="1.9" ry="2.2"/><circle cx="12.9" cy="23.9" r=".55" fill="#fff3c0"/></g>' +
         '<g class="eye"><ellipse cx="19" cy="24" rx="2" ry="2.3"/><circle cx="19.3" cy="23.5" r=".6" fill="#fff3c0"/></g>' +
-        '<path class="d" d="M22 17C26 14 31 16 31 21C31 26 28 30 25 31C25 26 24 21 22 17z"/>' +
-        `<path d="M25 31C26 29 28 28 29.6 28C28.6 30 27 31.4 25 31z" fill="${EMBER}" opacity=".85"/>`,
+        '<path class="d" d="M21.4 17C25 15 28.4 17 28.4 21C28.4 25 26.8 28.4 24.8 30C24.2 25.8 23.2 21.2 21.4 17z"/>',
     ) +
-    '<g class="hhsmoke"><circle cx="30" cy="29" r="1.4" fill="#6a6262" opacity=".5"/><circle cx="38" cy="28" r="1.1" fill="#6a6262" opacity=".45"/></g>' +
     '</g>';
   /* the kitsune: the fox with one more tail for every 10 fantasy books read (up to 9), fanned out behind it */
   const FOX = ANIMALS.fox[1],
