@@ -655,3 +655,8 @@ body.bedtime .ppet.visitor.in:not(.reader) {
 .catw.offview .hhsmoke circle {
   animation-play-state: paused;
 }
+/* on the window sill there's nothing to hide behind: "behind" there put the animal under the window's sky and
+   clouds, and every tap (a little walk) could switch it, so it flashed between faded and clear */
+.window > .catw.behind {
+  z-index: 3;
+}
