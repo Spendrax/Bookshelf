@@ -87,14 +87,31 @@
       (s, [a, b]) => s.split(a).join(b),
       svg.replace('<g class="pose">', '<g class="pose ' + cls + '"><g class="gfl">') + '</g>',
     );
-  const PHOENIX = restyle(ANIMALS.bird[1], 'phoenix', {
-    /* a tail of flames instead of feathers, and flames on its head */
-    [ANIMALS.bird[1].match(/<g class="btail">.*?<\/g>/)[0]]:
-      '<g class="btail"><path d="M37 40c8-1 15 2 21 9c-4-.6-7 0-9 2c-1-4-6-7-12-7z" fill="#ffb02e"/>' +
-      '<path class="c" d="M37 37c9-3 16-2 22 3c-4 .4-6 2-7 4c-3-4-9-5-15-3z"/><path d="M36 43c6 2 10 6 12 12c-3-2-6-2-8-1c0-4-2-8-4-11z" fill="#ffd25a"/></g>',
-    '<g class="bob">':
-      '<g class="bob"><path d="M23 9c-1-4 1-7 4-8c-1 3 0 5 2 6c0-2 1-3 3-4c-1 3 0 6-2 8z" fill="#ffb02e"/>',
-  });
+  /* the phoenix: drawn on its own, a long-legged firebird with a crest of flames, a tail of three long flame
+     feathers and embers drifting up from it */
+  const PHOENIX =
+    '<g class="pose phx"><ellipse cx="30" cy="54.7" rx="13" ry="1.9" fill="rgba(0,0,0,.16)"/>' +
+    '<g class="tail"><path d="M36 40C46 40 54 44 59 52C53 49 48 48 44 49C42 45 39 42 36 40z" fill="#ffb02e"/>' +
+    '<path class="c" d="M35 37C46 34 55 36 60 42C54 41 49 42 46 44C43 40 39 38 35 37z"/>' +
+    '<path d="M36 42C42 46 46 51 47 56C44 53 41 52 38 52C38 48 37 45 36 42z" fill="#ffd25a"/>' +
+    '<path d="M44 38.6C49 38.4 53 39.4 56 41.4M42 43.4C46 44.6 50 46.8 53 49.6" stroke="#ffe7a0" stroke-width=".5" fill="none" opacity=".7"/></g>' +
+    '<path d="M27.6 45.4v7.8M32 45.4v7.8" stroke="#8a3a12" stroke-width="1.4" stroke-linecap="round"/>' +
+    '<path d="M25.8 53.4h3.6M30.2 53.4h3.6" stroke="#8a3a12" stroke-width="1.2" stroke-linecap="round"/>' +
+    '<g class="body"><path class="c" d="M18 30C18 22 26 20 32 26C38 31 40 38 37 43C34 47 24 48 20 44C17 40 17 35 18 30z"/>' +
+    '<path class="c2" d="M20 33C21 40 25 45 31 45.4C26 43 23 38 22.4 31.6z"/>' +
+    '<path class="d" d="M25 30C32 26 41 28 45 34C41 33 39 35 40 38C37 36 35 38 35 41C32 38 29 38 27 39C25 36 24 33 25 30z"/>' +
+    '<path d="M28 31.6C32 30.4 37 31.4 40.6 34M27.6 35C30.6 34.4 33.4 35 35.4 37" stroke="#ffd25a" stroke-width=".6" fill="none" opacity=".75"/></g>' +
+    head(
+      '22px 27px',
+      '<path d="M19.4 12.4C18 7.6 20 3.4 24 1.2C23 4.2 24 7 26.2 8.2C26 5.2 28 3 31 2C29.2 5 29.2 9 26.4 12.4z" fill="#ffb02e"/>' +
+        '<path class="c" d="M17.2 13.4C15.2 9.4 16 5.4 19.2 3.2C19 6.4 20.2 9.2 22.4 11.2z"/>' +
+        '<path class="c" d="M16 24C14 28 18 31 22 30.6L25 27L23 20z"/><circle class="c" cx="18.4" cy="19" r="7"/>' +
+        '<path d="M11.8 17.8C9 18.6 7.6 20.8 8.2 23.2C9.4 21.6 11.2 21.4 12.8 21.6z" fill="#f2c14a" stroke="#b8862a" stroke-width=".4" stroke-linejoin="round"/>' +
+        '<path d="M18.4 17.2C20.2 16.4 22.4 16.8 24 18.6" stroke="#ffd25a" stroke-width=".9" fill="none" stroke-linecap="round"/>' +
+        '<g class="eye"><circle cx="16.4" cy="17.8" r="1.7" fill="#2a1408"/><circle cx="17" cy="17.2" r=".6" fill="#fff"/></g>',
+    ) +
+    '<g class="phem"><circle cx="52" cy="38" r=".8" fill="#ffd25a"/><circle cx="57" cy="45" r=".6" fill="#ffb02e"/><circle cx="47" cy="50" r=".7" fill="#ffd25a"/></g>' +
+    '</g>';
   const RAVEN = restyle(ANIMALS.bird[1], 'raven', {
     '#f6bd45': '#5a5a63',
     '#d9952a': '#3c3c44',
@@ -102,7 +119,34 @@
     '#f6a56b': 'transparent',
   });
   const GHOST = restyle(ANIMALS.cat[1], 'gcat');
-  const HOUND = restyle(ANIMALS.dog[1], 'hound');
+  /* the hellhound pup: drawn on its own, a chunky black puppy with huge paws, a spiky ridge, little horns,
+     floppy ears and a tail tipped with embers, and glowing eyes */
+  const EMBER = '#ff7a1a';
+  const HOUND =
+    '<g class="pose hound"><ellipse cx="31" cy="54.7" rx="19" ry="2.1" fill="rgba(0,0,0,.18)"/>' +
+    `<g class="tail"><path class="c" d="M45 41C50 40 54 35 53 28C55 30 57 34 56 38C55 43 50 46 45 45z"/><path d="M53 28.4C52 24.4 54 21.4 57 20.4C56 23.4 57 26.4 56 29.4z" fill="${EMBER}"/></g>` +
+    '<rect class="d" x="40.4" y="42" width="6.4" height="10" rx="2"/><ellipse class="d" cx="43.8" cy="52.8" rx="4.4" ry="2.3"/>' +
+    '<rect class="d" x="27.4" y="43" width="6" height="9" rx="2"/><ellipse class="d" cx="30.4" cy="52.8" rx="4.2" ry="2.2"/>' +
+    '<g class="body"><path class="c" d="M25 33.4l1.6-4 2.2 3 1.8-4 2.2 3 1.8-4 2.2 3 1.8-3.4 2 3 1.8-2.2 1.6 3.4z"/>' +
+    '<ellipse class="c" cx="35" cy="40" rx="13.4" ry="9.6"/><path d="M27 44.6q6 3 13 1" stroke="' +
+    EMBER +
+    '" stroke-width=".7" fill="none" opacity=".5"/></g>' +
+    '<rect class="c" x="34.4" y="42" width="6.6" height="10" rx="2"/><ellipse class="c" cx="37.8" cy="52.8" rx="4.8" ry="2.5"/>' +
+    '<rect class="c" x="20.6" y="42" width="7" height="10" rx="2"/><ellipse class="c" cx="23.6" cy="52.8" rx="5.2" ry="2.6"/>' +
+    '<path d="M20.4 53.6v-1.4M23.2 54v-1.6M26 53.6v-1.4M34.6 53.6v-1.4M37.6 54v-1.6" stroke="#0c0a0a" stroke-width=".6" stroke-linecap="round"/>' +
+    head(
+      '21px 34px',
+      '<path class="d" d="M12 18.4C13 13.4 17 12.4 19 15.4z"/><ellipse class="c" cx="18" cy="26" rx="11" ry="10"/>' +
+        '<path d="M14.6 17.6l1-4.2 2.2 3.8zM21.4 16.4l2-3.8 1.2 4.2z" fill="#5a2a1a"/>' +
+        '<ellipse class="c2" cx="10.6" cy="30" rx="6.2" ry="4.6"/><ellipse cx="6.4" cy="28.4" rx="2.1" ry="1.6" fill="#0c0a0a"/>' +
+        '<path d="M7 32q3 2.4 6 .4" stroke="#0c0a0a" stroke-width=".8" fill="none" stroke-linecap="round"/><path d="M9.4 32.8q1.6 4.4 3.4.2z" fill="#e46a78"/>' +
+        '<g class="eye"><ellipse cx="12.6" cy="24.4" rx="1.9" ry="2.2"/><circle cx="12.9" cy="23.9" r=".55" fill="#fff3c0"/></g>' +
+        '<g class="eye"><ellipse cx="19" cy="24" rx="2" ry="2.3"/><circle cx="19.3" cy="23.5" r=".6" fill="#fff3c0"/></g>' +
+        '<path class="d" d="M22 17C26 14 31 16 31 21C31 26 28 30 25 31C25 26 24 21 22 17z"/>' +
+        `<path d="M25 31C26 29 28 28 29.6 28C28.6 30 27 31.4 25 31z" fill="${EMBER}" opacity=".85"/>`,
+    ) +
+    '<g class="hhsmoke"><circle cx="30" cy="29" r="1.4" fill="#6a6262" opacity=".5"/><circle cx="38" cy="28" r="1.1" fill="#6a6262" opacity=".45"/></g>' +
+    '</g>';
   /* the kitsune: the fox with one more tail for every 10 fantasy books read (up to 9), fanned out behind it */
   const FOX = ANIMALS.fox[1],
     FOXTAIL = FOX.match(/<g class="tail">.*?<\/g>/)[0];
@@ -131,7 +175,7 @@
       'fly',
       0,
       'chirp',
-      /phoenix|firebird|fire bird|harry potter|rowling/,
+      /chamber of secrets|phoenix|firebird|fire bird/,
       '',
       '🔥 A little pile of ash on your shelf just burst into flames… a baby phoenix!',
     ],
@@ -208,7 +252,7 @@
       'walk',
       70,
       'boof',
-      /percy jackson|lightning thief|sea of monsters|titan'?s curse|battle of the labyrinth|last olympian|rick riordan|heroes of olympus/,
+      /battle of the labyrinth/,
       '',
       '🐾 A big black puppy with glowing eyes followed you home… a hellhound pup!',
     ],
@@ -223,8 +267,16 @@
     hellhound: HOUND,
   };
   /* where hats and outfits go: the ones built on an animal you know use that animal's places */
-  const LIKE = { phoenix: 'bird', raven: 'bird', kitsune: 'fox', ghostcat: 'cat', hellhound: 'dog' };
+  const LIKE = { raven: 'bird', kitsune: 'fox', ghostcat: 'cat' };
   const OWN = {
+    phoenix: [
+      [19.4, 12.6, 0.6, 0],
+      [22, 27, 0.6, 0],
+    ],
+    hellhound: [
+      [18.6, 17.4, 0.95, 0],
+      [24.6, 34.6, 0.9, 0],
+    ],
     unicorn: [
       [21, 12.5, 0.75, 0],
       [25.5, 31, 0.75, 0],

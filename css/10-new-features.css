@@ -555,7 +555,7 @@ body.bedtime .ppet.visitor.in:not(.reader) {
     opacity: 0.2;
   }
 }
-.cat .phoenix {
+.cat .phx {
   filter: drop-shadow(0 0 3px rgba(255, 150, 50, 0.7));
 }
 /* the hellhound pup's glowing eyes */
@@ -623,5 +623,35 @@ body.bedtime .ppet.visitor.in:not(.reader) {
   animation-play-state: paused;
 }
 .leaves.held * {
+  animation-play-state: paused;
+}
+/* the phoenix's long tail and the pup's tail swing from where they join the body */
+.cat .phx .tail {
+  transform-origin: 0 0;
+}
+/* embers drift up from the phoenix, smoke from the hellhound pup's back */
+.cat .phx .phem circle,
+.cat .hound .hhsmoke circle {
+  animation: ember 2.4s ease-out infinite;
+}
+.cat .phx .phem circle:nth-child(2),
+.cat .hound .hhsmoke circle:nth-child(2) {
+  animation-delay: -0.8s;
+}
+.cat .phx .phem circle:nth-child(3) {
+  animation-delay: -1.6s;
+}
+@keyframes ember {
+  from {
+    transform: translateY(0);
+    opacity: 0.9;
+  }
+  to {
+    transform: translateY(-9px);
+    opacity: 0;
+  }
+}
+.catw.offview .phem circle,
+.catw.offview .hhsmoke circle {
   animation-play-state: paused;
 }
