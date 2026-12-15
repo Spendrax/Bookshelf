@@ -614,3 +614,14 @@ body.bedtime .ppet.visitor.in:not(.reader) {
 .window .sill.psill {
   width: auto;
 }
+
+/* ---------- out of view, out of work (js/49-smooth.js): only the endless little loops stop, never a move or a hop ---------- */
+#lights.offview .bulb,
+.catw.offview .body,
+.catw.offview .tail,
+.catw.offview .ear2 {
+  animation-play-state: paused;
+}
+.leaves.held * {
+  animation-play-state: paused;
+}
