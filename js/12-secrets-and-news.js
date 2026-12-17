@@ -126,10 +126,14 @@ async function spiritHatch() {
 /* ---------- "What's new" card: shown once after an important update (people who just installed don't get it).
    For the next important update: give NEWS a new id and new lines (and add their translations to the files in i18n/). ---------- */
 const NEWS = {
-  id: '2026-12-11a',
+  id: '2026-12-17a',
   items: [
-    '🥚 8 new secret animals are hiding in your books, like the dragon. Read the right ones to find them!',
-    '🔊 Real sounds for more animals: the dragon, fox, bunny, hedgehog, frog, turtle and axolotl.',
+    '🪟 Your window now shows the world of the book you’re reading.',
+    '📦 The “Didn’t finish” crate gathers dust, and your animal sometimes pulls a book out for a second chance.',
+    '💭 Your animal tells you its dreams when it wakes up.',
+    '📚 Your shelf ages: old reads fade in the sun, books you re-read get creases.',
+    '🛂 Book passport: a QR card for a paper book you lend, so you see who has it now.',
+    '🎁 On your soulmate’s side, their crate is a free box: take a book they gave up on.',
   ],
 };
 const NEWSK = 'bookshelf-news';

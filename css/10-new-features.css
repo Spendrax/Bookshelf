@@ -660,3 +660,180 @@ body.bedtime .ppet.visitor.in:not(.reader) {
 .window > .catw.behind {
   z-index: 3;
 }
+
+/* ---------- the window shows the book you're reading (js/50-window-book.js) ---------- */
+.window .bookland {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(color-mix(in srgb, var(--bltint, transparent) 55%, transparent), transparent 78%);
+  transition: filter 2s;
+}
+.window .bookland svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.window .bookland.dark {
+  filter: brightness(0.42) saturate(0.7);
+}
+.window .bookland .blflame {
+  animation: blflame 0.9s ease-in-out infinite alternate;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+@keyframes blflame {
+  to {
+    transform: scale(0.8, 1.15);
+    opacity: 0.8;
+  }
+}
+
+/* ---------- the dusty "Didn't finish" crate (js/51-dusty-crate.js) ---------- */
+.crate .bk[data-dust='1'] {
+  filter: saturate(0.6) brightness(0.92);
+}
+.crate .bk[data-dust='2'] {
+  filter: saturate(0.3) brightness(0.85) sepia(0.25);
+}
+.crate .cobweb {
+  position: absolute;
+  left: -1px;
+  bottom: calc(var(--cr-h, 52px) - 30px);
+  width: 30px;
+  height: 30px;
+  z-index: 3;
+  pointer-events: none;
+  display: none;
+}
+.crate[data-dust='2'] .cobweb {
+  display: block;
+}
+.crate .cdust {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--cr-h, 52px);
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(1px 1px at 12% 30%, rgba(240, 235, 225, 0.55) 60%, transparent),
+    radial-gradient(1.2px 1.2px at 38% 70%, rgba(240, 235, 225, 0.5) 60%, transparent),
+    radial-gradient(1px 1px at 64% 22%, rgba(240, 235, 225, 0.55) 60%, transparent),
+    radial-gradient(1.4px 1.4px at 82% 58%, rgba(240, 235, 225, 0.45) 60%, transparent),
+    linear-gradient(rgba(220, 214, 200, 0.22), rgba(220, 214, 200, 0.06));
+  background-size: 26px 18px, 31px 21px, 23px 17px, 29px 23px, 100% 100%;
+}
+.crate[data-dust='1'] .cdust {
+  opacity: 0.7;
+}
+.crate[data-dust='2'] .cdust {
+  opacity: 1;
+}
+/* the book the animal pulled out, lying on the rug */
+.rug .chancebk {
+  position: absolute;
+  left: 58%;
+  top: 30%;
+  width: 30px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px 3px 3px 2px;
+  background: var(--bk);
+  box-shadow: inset -4px 0 0 rgba(255, 255, 255, 0.35), 0 3px 4px rgba(0, 0, 0, 0.35);
+  transform: rotate(-14deg);
+  cursor: pointer;
+  z-index: 2;
+  animation: chancein 0.7s ease-out;
+}
+.rug .chancebk i {
+  position: absolute;
+  inset: 3px 7px 3px 3px;
+  border-top: 1px solid rgba(255, 255, 255, 0.35);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.25);
+}
+@keyframes chancein {
+  from {
+    transform: translateX(60px) rotate(8deg);
+    opacity: 0;
+  }
+}
+/* its dream (js/52-dreams.js): a little wider, in italics */
+.psay.dreamsay {
+  max-width: 220px;
+  font-style: italic;
+  line-height: 1.3;
+}
+
+/* ---------- a spine read more than once gets creases (js/53-aging-spines.js) ---------- */
+.spine.creased {
+  position: relative;
+}
+.spine.creased::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(
+      176deg,
+      transparent 31%,
+      rgba(255, 255, 255, 0.28) 31.6%,
+      transparent 32.6%,
+      transparent 55%,
+      rgba(255, 255, 255, 0.22) 55.5%,
+      transparent 56.4%
+    ),
+    linear-gradient(
+      183deg,
+      transparent 43%,
+      rgba(255, 255, 255, 0.2) 43.5%,
+      transparent 44.4%,
+      transparent 71%,
+      rgba(255, 255, 255, 0.24) 71.5%,
+      transparent 72.4%
+    );
+}
+
+/* ---------- book passport (js/54-passport.js) ---------- */
+.ppbtn {
+  margin: 6px 0 2px;
+}
+.pptrail {
+  list-style: none;
+  margin: 10px 0;
+  padding: 0 0 0 14px;
+  border-left: 2px dashed var(--line);
+  text-align: left;
+  font-size: 0.95em;
+}
+.pptrail li {
+  position: relative;
+  margin: 6px 0;
+  opacity: 0.75;
+}
+.pptrail li::before {
+  content: '';
+  position: absolute;
+  left: -19px;
+  top: 0.45em;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line);
+}
+.pptrail li.now {
+  opacity: 1;
+  font-weight: 600;
+}
+.pptrail li.now::before {
+  background: var(--accent, #d9776b);
+}
+.ppname {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+}

@@ -586,7 +586,9 @@ function partnerCopy(fn, src, dest) {
     /* only what tells you about them stays: their buttons, forms and tips meant for the owner go */
     c.querySelectorAll('.gset').forEach((e) => e.replaceWith(el('p', 'stempty', L('No goal set yet.'))));
     c.querySelectorAll('.qbar').forEach((e) => e.closest('.card').remove());
-    c.querySelectorAll('.mine,button:not(.badge):not(.qnote),input,select,textarea').forEach((e) => e.remove());
+    c.querySelectorAll('.mine,button:not(.badge):not(.qnote),input,select,textarea').forEach((e) =>
+      e.remove(),
+    );
     /* a card left with just its title had only buttons in it */
     c.querySelectorAll('.card').forEach((e) => e.children.length < 2 && e.remove());
     c.querySelectorAll('a,.badge,.qnote').forEach((e) => {
@@ -793,7 +795,8 @@ function pFill(bks, tries = 0) {
   }
   const n = bks.filter((b) => st(b) === 'dnf').length,
     cl = PRV.querySelector('.crlab');
-  if (cl) cl.textContent = L("Didn't finish") + (n ? ' · ' + n : '');
+  /* on their side, the books they gave up on are a free box: take one and it goes to your Want to read */
+  if (cl) cl.textContent = L('Free to a good home') + (n ? ' · ' + n : '');
   /* their books open their card, not yours; empty-shelf hints speak about them */
   PRV.querySelectorAll('.proomc .bk').forEach((e) => e.classList.add('pbk'));
   PRV.querySelectorAll('.proomc .empty, .proomc .rempty, .proomc .dnfhint').forEach((e) => e.remove());
@@ -1241,6 +1244,14 @@ PRV.addEventListener(
       if (b.blurb) box.append(el('p', 'pblurb', String(b.blurb).slice(0, 1500)));
       if (typeof b.note === 'string' && b.note.trim())
         box.append(el('p', 'pmeta', '💭 ' + L('Their thoughts')), el('p', 'pblurb', b.note.slice(0, 2000)));
+      if (z === 'dnf' && !have)
+        box.append(
+          el(
+            'p',
+            'pmeta',
+            '📦 ' + L('They gave up on it. Maybe it’s for you: take it and it goes to your Want to read.'),
+          ),
+        );
       if (have) box.append(el('p', 'pmeta', L('Already on your shelves.')));
       $('askmsg').append(box);
     };
@@ -1264,7 +1275,7 @@ PRV.addEventListener(
       await a;
       return;
     }
-    const a = ask(msg, '+ ' + L('Want to read'), L('Close'));
+    const a = ask(msg, st(b) === 'dnf' ? L('Take it from the box') : '+ ' + L('Want to read'), L('Close'));
     info();
     pics();
     if (await a) {

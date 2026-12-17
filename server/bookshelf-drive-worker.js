@@ -19,6 +19,11 @@
    Leaderboard (opt-in in the app): POST /lb { id, name, hearts, join } returns { top, rank }.
      join false removes you. It keeps only a nickname, a heart count and a random id made by the phone.
 
+   Book passports (a card with a QR code for a paper book you lend): POST /pp { op, ... } in the same KV, under
+     "pp:" + an id made by the phone. op "new" { id, key, t, a, o } makes one (title, author, owner's first name),
+     op "get" { id } returns { t, a, o, trail }, op "hold" { id, name } says who has the book now,
+     op "home" { id, key } (owner only) says it came back. It keeps only those first names and dates.
+
    Addresses:
      GET  /health    open it in a browser: says whether the settings are in place
      POST /exchange  { code }    first sign-in: returns a pass and the sealed key
@@ -49,7 +54,12 @@ export default {
 
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
 
-    const ready = !!(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.SEAL_KEY && env.SEAL_KEY.length >= 20);
+    const ready = !!(
+      env.GOOGLE_CLIENT_ID &&
+      env.GOOGLE_CLIENT_SECRET &&
+      env.SEAL_KEY &&
+      env.SEAL_KEY.length >= 20
+    );
     if (request.method === 'GET' && url.pathname === '/health')
       return reply(200, { ok: true, ready, app: origin });
 
@@ -65,6 +75,17 @@ export default {
       }
       return reply(200, await board(env.LB, b));
     }
+    if (url.pathname === '/pp') {
+      if (!env.LB) return reply(503, { error: 'not_configured' });
+      let b;
+      try {
+        b = await request.json();
+      } catch (e) {
+        return reply(400, { error: 'bad_request' });
+      }
+      const r = await passport(env.LB, b);
+      return reply(r.error ? 400 : 200, r);
+    }
     if (!ready) return reply(503, { error: 'not_configured' });
 
     let body;
@@ -77,7 +98,8 @@ export default {
     try {
       /* first sign-in: the one-time code from Google's window becomes a pass and a long-lasting key */
       if (url.pathname === '/exchange') {
-        if (typeof body.code !== 'string' || body.code.length > 2048) return reply(400, { error: 'bad_request' });
+        if (typeof body.code !== 'string' || body.code.length > 2048)
+          return reply(400, { error: 'bad_request' });
         /* Google's popup sign-in expects either the site's address or the word "postmessage" here; try both */
         let g;
         for (const redirect of [origin, 'postmessage']) {
@@ -110,7 +132,8 @@ export default {
           client_secret: env.GOOGLE_CLIENT_SECRET,
         });
         /* the key was cancelled (access removed in the Google account, or unused for months): sign in again */
-        if (!g.ok) return reply(401, { error: g.data.error === 'invalid_grant' ? 'invalid_grant' : 'google_refused' });
+        if (!g.ok)
+          return reply(401, { error: g.data.error === 'invalid_grant' ? 'invalid_grant' : 'google_refused' });
         return reply(200, { access_token: g.data.access_token, expires_in: g.data.expires_in });
       }
 
@@ -151,13 +174,16 @@ const b64 = (bytes) =>
     .replace(/\+/g, '-')
     .replace(/\//g, '_')
     .replace(/=+$/, '');
-const unb64 = (s) =>
-  Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+const unb64 = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 
 async function seal(text, secret) {
   const iv = crypto.getRandomValues(new Uint8Array(12)),
     ct = new Uint8Array(
-      await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await sealKey(secret), new TextEncoder().encode(text)),
+      await crypto.subtle.encrypt(
+        { name: 'AES-GCM', iv },
+        await sealKey(secret),
+        new TextEncoder().encode(text),
+      ),
     ),
     out = new Uint8Array(12 + ct.length);
   out.set(iv);
@@ -185,7 +211,8 @@ async function unseal(sealed, secret) {
    cut down to what was possible since the last time. ---- */
 const PER_DAY = 5000,
   FIRST_MAX = 20000;
-const BAD = /(fuck|shit|bitch|cunt|dick|cock|pussy|nigg|fag|whore|slut|rape|nazi|hitler|putain|salope|pute|connard|connasse|enculé|encule|tabarn|câlisse|calisse|ostie|criss|merde|pd\b)/i;
+const BAD =
+  /(fuck|shit|bitch|cunt|dick|cock|pussy|nigg|fag|whore|slut|rape|nazi|hitler|putain|salope|pute|connard|connasse|enculé|encule|tabarn|câlisse|calisse|ostie|criss|merde|pd\b)/i;
 async function board(kv, b) {
   const id = typeof b.id === 'string' && /^[a-z0-9]{24,40}$/.test(b.id) ? b.id : null;
   let list = [];
@@ -210,7 +237,9 @@ async function board(kv, b) {
       const want = Math.max(0, Math.floor(+b.hearts || 0)),
         was = i >= 0 ? list[i] : null,
         days = was ? (now - was.t) / 864e5 : 0,
-        h = was ? Math.min(want, was.h + Math.ceil(PER_DAY * Math.max(days, 0.25))) : Math.min(want, FIRST_MAX);
+        h = was
+          ? Math.min(want, was.h + Math.ceil(PER_DAY * Math.max(days, 0.25)))
+          : Math.min(want, FIRST_MAX);
       /* the weekly board counts hearts earned since your first visit this week (weeks start Monday, UTC) */
       const hh = Math.max(h, was ? was.h : 0),
         wk = week(now),
@@ -226,7 +255,11 @@ async function board(kv, b) {
   const at = id ? list.findIndex((x) => x.id === id) : -1,
     wk = week(now);
   const weekTop = list
-    .reduce((a, x) => (x.w === wk && x.h > x.wb ? a.concat({ n: x.n, h: x.h - x.wb, me: x.id === id || undefined }) : a), [])
+    .reduce(
+      (a, x) =>
+        x.w === wk && x.h > x.wb ? a.concat({ n: x.n, h: x.h - x.wb, me: x.id === id || undefined }) : a,
+      [],
+    )
     .sort((a, c) => c.h - a.h)
     .slice(0, 10);
   return {
@@ -241,4 +274,62 @@ async function board(kv, b) {
 /* the number of the week, counted in Mondays since 1970 (UTC) */
 function week(t) {
   return Math.floor((t / 864e5 + 3) / 7);
+}
+
+/* ---- book passports: who has a lent paper book now. A first name and a date per stop, 40 stops at most ---- */
+const PPID = /^[a-z0-9]{16,40}$/;
+const ppName = (v) => {
+  const n = String(v || '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 24);
+  return n.length >= 1 && /^[\p{L}\p{N} ._'-]+$/u.test(n) && !BAD.test(n.replace(/[^\p{L}]/gu, ''))
+    ? n
+    : null;
+};
+async function sha(t) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(t)));
+  return [...new Uint8Array(d)].map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+async function passport(kv, b) {
+  const id = typeof b.id === 'string' && PPID.test(b.id) ? b.id : null;
+  if (!id) return { error: 'bad_id' };
+  const k = 'pp:' + id;
+  let p = null;
+  try {
+    p = JSON.parse((await kv.get(k)) || 'null');
+  } catch (e) {}
+  const now = Date.now(),
+    show = (x) => ({ t: x.t, a: x.a, o: x.o, trail: x.trail });
+  if (b.op === 'new') {
+    if (p) return { error: 'exists' };
+    const o = ppName(b.o);
+    if (!o || typeof b.key !== 'string' || b.key.length < 16) return { error: 'bad_name' };
+    p = {
+      t: String(b.t || '').slice(0, 200),
+      a: String(b.a || '').slice(0, 120),
+      o,
+      kh: await sha(b.key),
+      trail: [{ n: o, at: now }],
+    };
+    await kv.put(k, JSON.stringify(p));
+    return show(p);
+  }
+  if (!p) return { error: 'not_found' };
+  if (b.op === 'get') return show(p);
+  if (b.op === 'hold' || b.op === 'home') {
+    let n;
+    if (b.op === 'home') {
+      if ((await sha(b.key || '')) !== p.kh) return { error: 'not_owner' };
+      n = p.o;
+    } else if (!(n = ppName(b.name))) return { error: 'bad_name' };
+    const last = p.trail[p.trail.length - 1];
+    if (!last || last.n.toLowerCase() !== n.toLowerCase()) {
+      p.trail.push({ n, at: now, home: b.op === 'home' || undefined });
+      if (p.trail.length > 40) p.trail.splice(1, p.trail.length - 40);
+      await kv.put(k, JSON.stringify(p));
+    }
+    return show(p);
+  }
+  return { error: 'bad_request' };
 }
