@@ -668,7 +668,6 @@ body.bedtime .ppet.visitor.in:not(.reader) {
   z-index: 0;
   pointer-events: none;
   background: linear-gradient(color-mix(in srgb, var(--bltint, transparent) 55%, transparent), transparent 78%);
-  transition: filter 2s;
 }
 .window .bookland svg {
   position: absolute;
@@ -677,6 +676,9 @@ body.bedtime .ppet.visitor.in:not(.reader) {
   height: 100%;
 }
 .window .bookland.dark {
+  background: none;
+}
+.window .bookland.dark .blart {
   filter: brightness(0.42) saturate(0.7);
 }
 .window .bookland .blflame {

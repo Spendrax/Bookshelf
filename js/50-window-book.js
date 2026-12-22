@@ -68,13 +68,19 @@
     [
       /dungeon crawler|matt dinniman|carl's doomsday|gate of the feral gods|butcher's masquerade|bedlam bride|parade of horribles/,
       '#2b2230',
-      '<path d="M0 192V100H132V192z" fill="#3a3432"/>' +
-        '<path d="M36 192V124A30 30 0 0 1 96 124V192z" fill="#140f14"/>' +
-        '<path d="M0 112h132M0 128h36M96 128h36M0 144h36M96 144h36M0 160h36M96 160h36M18 100v12M60 100v12M110 100v12M14 128v16M114 128v16" stroke="#26211f" stroke-width="1.2"/>' +
-        '<path d="M26 136h4v10h-4zM102 136h4v10h-4z" fill="#5a3a22"/>' +
-        '<circle class="blflame" cx="28" cy="132" r="3.4" fill="#ffa03a"/><circle class="blflame" cx="104" cy="132" r="3.4" fill="#ffa03a"/>' +
-        '<rect x="40" y="52" width="52" height="14" rx="2" fill="rgba(80,160,255,.45)" stroke="#9cd2ff" stroke-width=".8"/>' +
-        '<path d="M46 57h30M46 61h20" stroke="#dff1ff" stroke-width="1.2"/>',
+      '<path d="M0 192V100H132V192z" fill="#7d7168"/>' +
+        '<path d="M0 112h132M0 128h36M96 128h36M0 144h36M96 144h36M0 160h36M96 160h36M0 176h36M96 176h36M18 100v12M60 100v12M110 100v12M14 128v16M120 128v16M22 144v16M112 144v16M10 160v16M122 160v16" stroke="#4a413c" stroke-width="1.4"/>' +
+        '<path d="M30 192V124A36 36 0 0 1 102 124V192H94V124A28 28 0 0 0 38 124V192z" fill="#a39586" stroke="#4a413c" stroke-width="1"/>' +
+        '<path d="M38 192V124A28 28 0 0 1 94 124V192z" fill="#140f14"/>' +
+        '<path d="M42 192v-8h48v8zM46 184v-7h40v7zM50 177v-6h32v6z" fill="#5d534c" stroke="#2a2422" stroke-width=".8"/>' +
+        '<path d="M16 134h4v13h-4zM112 134h4v13h-4z" fill="#5a3a22"/>',
+      /* the torches, their light on the stones, and the System's message */
+      '<defs><radialGradient id="blglow"><stop offset="0" stop-color="#ffb24a" stop-opacity=".75"/><stop offset="1" stop-color="#ff8a1f" stop-opacity="0"/></radialGradient></defs>' +
+        '<circle cx="18" cy="129" r="25" fill="url(#blglow)"/><circle cx="114" cy="129" r="25" fill="url(#blglow)"/>' +
+        '<g class="blflame"><path d="M18 118c5 6 5 9 4 13a4.4 4.4 0 0 1-8 0c-1-4 1-7 4-13z" fill="#ff8a1f"/><path d="M18 125c2.4 3 2.4 5 1.6 7a2 2 0 0 1-3.2 0c-.8-2 0-4 1.6-7z" fill="#ffe08a"/></g>' +
+        '<g class="blflame"><path d="M114 118c5 6 5 9 4 13a4.4 4.4 0 0 1-8 0c-1-4 1-7 4-13z" fill="#ff8a1f"/><path d="M114 125c2.4 3 2.4 5 1.6 7a2 2 0 0 1-3.2 0c-.8-2 0-4 1.6-7z" fill="#ffe08a"/></g>' +
+        '<rect x="76" y="50" width="44" height="22" rx="2" fill="rgba(40,110,220,.6)" stroke="#9cd2ff" stroke-width="1.2"/>' +
+        '<path d="M81 57h30M81 62h34M81 67h20" stroke="#e6f4ff" stroke-width="1.6"/>',
     ],
   ];
   /* any other book: two hills in darker shades of its colour, under a sky tinted with it */
@@ -86,7 +92,7 @@
   const sceneFor = (b) => {
     const t = [b.title, b.series, b.author].join(' ').toLowerCase(),
       s = SCENES.find(([rx]) => rx.test(t));
-    if (s) return [s[1], s[2]];
+    if (s) return [s[1], s[2], s[3]];
     return [
       b.color || '',
       `<path d="M0 150Q40 128 80 146T132 140V192H0z" fill="${shade(b.color, 0.62)}"/>` +
@@ -115,10 +121,13 @@
       orb ? orb.after(land) : sky.prepend(land);
     }
     if (land.dataset.key !== key) {
-      const [tint, art] = sceneFor(b);
+      const [tint, art, lit] = sceneFor(b),
+        svg = (x, c) =>
+          `<svg class="${c}" viewBox="0 0 132 192" preserveAspectRatio="xMidYMax slice">${x}</svg>`;
       land.dataset.key = key;
       land.style.setProperty('--bltint', tint || 'transparent');
-      land.innerHTML = `<svg viewBox="0 0 132 192" preserveAspectRatio="xMidYMax slice">${art}</svg>`;
+      /* what gives its own light (torches…) is drawn apart, so the night doesn't dim it */
+      land.innerHTML = svg(art, 'blart') + (lit ? svg(lit, 'bllit') : '');
     }
     /* dark with the sky: night by the real sun, or a night sky picked in Customize */
     const sky1 = getComputedStyle(w).getPropertyValue('--sky1').trim();
