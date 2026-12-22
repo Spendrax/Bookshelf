@@ -126,14 +126,13 @@ async function spiritHatch() {
 /* ---------- "What's new" card: shown once after an important update (people who just installed don't get it).
    For the next important update: give NEWS a new id and new lines (and add their translations to the files in i18n/). ---------- */
 const NEWS = {
-  id: '2026-12-17a',
+  id: '2026-12-21a',
   items: [
-    '🪟 Your window now shows the world of the book you’re reading.',
-    '📦 The “Didn’t finish” crate gathers dust, and your animal sometimes pulls a book out for a second chance.',
-    '💭 Your animal tells you its dreams when it wakes up.',
-    '📚 Your shelf ages: old reads fade in the sun, books you re-read get creases.',
-    '🛂 Book passport: a QR card for a paper book you lend, so you see who has it now.',
-    '🎁 On your soulmate’s side, their crate is a free box: take a book they gave up on.',
+    '📖 Adding a book now looks for the back and the spine too, and helps you take a photo of what’s missing.',
+    '👥 Who’s who: your own list of characters for each series, one tap away while you read.',
+    '🔒 Sealed guesses: write how a book will end. It opens when you finish.',
+    '🌙 Which one tonight? Say how long you have, and the app picks one of the books you’re reading.',
+    '🤫 Quiet room: one switch in Customize leaves only your books and your animal.',
   ],
 };
 const NEWSK = 'bookshelf-news';

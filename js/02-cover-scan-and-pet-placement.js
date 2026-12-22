@@ -970,7 +970,7 @@ function applyLook() {
   }
 }
 const SP = { sill: '.window', top: '.case', want: '#wantcase', floor: '.floor', rug: '.rug' };
-const avail = (k) => !(k === 'sill' && sid('window') === 'none') && !(k === 'rug' && sid('rug') === 'none');
+const avail = (k) => !(k === 'sill' && (sid('window') === 'none' || document.body.classList.contains('quiet'))) && !(k === 'rug' && sid('rug') === 'none');
 var petPlace = null;
 function petEdges(el, kind, w) {
   const pad = kind === 'sill' ? -14 : 6;

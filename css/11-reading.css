@@ -1,0 +1,107 @@
+/* ---------- back and spine bar (js/55-back-spine.js) ---------- */
+.sidebar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+/* ---------- who's who (js/56-whos-who.js) ---------- */
+.castbox input {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+}
+.castbox input[hidden] {
+  display: none;
+}
+.castlist {
+  list-style: none;
+  margin: 10px 0;
+  padding: 0;
+  max-height: 40vh;
+  overflow-y: auto;
+  text-align: left;
+}
+.castlist li {
+  display: flex;
+  align-items: flex-start;
+  border-bottom: 1px solid var(--line);
+}
+.castlist li.sub {
+  border: 0;
+}
+.castrow {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.castrow span {
+  display: block;
+  font-size: 0.92em;
+}
+.castrow small {
+  opacity: 0.65;
+}
+.castx {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: none;
+  color: inherit;
+  opacity: 0.6;
+  cursor: pointer;
+}
+.castadd .fbtn {
+  margin-top: 8px;
+}
+
+.rpill .castpill {
+  padding: 7px 10px;
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--line);
+}
+
+/* ---------- sealed guesses (js/57-sealed-guess.js) ---------- */
+.guess {
+  margin: 6px 0 12px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--acc);
+  text-align: left;
+  font-style: italic;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- which one tonight (js/58-tonight.js) ---------- */
+.mins {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.tonight img {
+  display: block;
+  height: 130px;
+  margin: 10px auto;
+  border-radius: 4px;
+}
+#askok[hidden],
+#tonightbtn[hidden] {
+  display: none;
+}
+
+/* ---------- quiet room (js/59-quiet.js): your room and its Goals and Stats walls, not your partner's ---------- */
+body.quiet :is(#win, #lights, .stack, #lamp, #plant, #seasonal, #bowls, #friend, .frame, .ladder, .armchair),
+body.quiet .leaves,
+body.quiet :is(#roomv, #goalsv, #statsv) .pdeco:not(.mail) {
+  display: none !important;
+}

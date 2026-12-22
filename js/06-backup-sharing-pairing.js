@@ -1,6 +1,8 @@
 /* ---------- a small in-page question box (works where pop-ups don't) ---------- */
 let askDone = null;
 function ask(msg, ok, no, extra) {
+  /* a question already open is answered "no" first, or whatever waits for it would wait forever */
+  if (typeof askDone === 'function') askDone(false);
   return new Promise((res) => {
     $('askmsg').textContent = msg;
     /* something more under the question (a few switches, pictures): a function that returns it */
@@ -330,6 +332,8 @@ const shareJson = () =>
           recs: typeof myRecs === 'function' ? myRecs().slice(-20) : [],
           /* notes left at a page, shown to them when they get there */
           pnotes: typeof pnotesMine === 'function' ? pnotesMine() : [],
+          /* sealed guesses: their app opens one only once they've finished the book */
+          guesses: typeof guessesMine === 'function' ? guessesMine() : [],
           /* postcards for them, and whether you're reading right now */
           cards: typeof myCards === 'function' ? myCards() : [],
           now: typeof readingNow === 'function' ? readingNow() : null,

@@ -367,12 +367,10 @@
   };
 }
 
-/* after a barcode or cover scan: the covers to choose from appear right under the result, and a reminder that the
-   back can be added too (the book is in your hands) */
+/* after a barcode or cover scan: the covers to choose from appear right under the result, and the
+   back and spine can be added too (js/55) */
 {
   const after = (photo) => {
-    if (!draft.back && draft.cover)
-      $('st').textContent += ' ' + L('Add the back cover with 📷 under “Back”.');
     if ($('title').value.trim() && navigator.onLine !== false)
       openCoverPicker('cover', null, { after: $('st'), current: draft.cover, photo });
   };
