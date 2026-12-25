@@ -57,7 +57,13 @@
       top = f.top + floor.clientTop,
       bowl = $('waterbowl').getBoundingClientRect(),
       out = [
-        { k: 'floor', y: bowl.height ? bowl.bottom - top - 2 : 44, x0: 8, x1: f.width - W - 8, seen: true },
+        {
+          k: 'floor',
+          y: bowl.height && RV.contains($('bowls')) ? bowl.bottom - top - 2 : 44,
+          x0: 8,
+          x1: f.width - W - 8,
+          seen: true,
+        },
       ];
     document.querySelectorAll('#roomv .scene .row').forEach((row) => {
       const bd = row.nextElementSibling,
@@ -229,7 +235,7 @@
     const h = new Date().getHours(),
       list = ['stroll', 'stroll', 'shelf', 'shelf', 'news', 'nap'].concat(
         h >= 22 || h < 7 ? ['nap', 'nap'] : [],
-        $('foodbowl').getClientRects().length ? ['eat'] : [],
+        RV.contains($('bowls')) && $('foodbowl').getClientRects().length ? ['eat'] : [],
         yours() ? ['meet', 'meet', 'meet'] : [],
       ),
       what = any(list.filter((x) => x !== g.last || x === 'stroll'));

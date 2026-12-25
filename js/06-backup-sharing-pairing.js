@@ -697,6 +697,8 @@ function renderPartner() {
     fl = document.querySelector('#roomv > .floor').cloneNode(true);
   /* your floor may be stretched for the turn between your walls: their room gets its own height */
   fl.style.minHeight = '';
+  /* what you moved to your other walls (js/65) is still in their room */
+  if (window.furnHome) furnHome(fl);
   room.append(sc, fl);
   /* nothing of yours comes along: your animal, the add and arrange buttons, the gift, your season lights */
   room

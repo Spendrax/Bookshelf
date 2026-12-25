@@ -147,7 +147,7 @@ try {
 let czTab = 'room';
 const CZ_TABS = [
   ['room', 'Room', ['theme', 'wall', 'floor', 'window', 'view', 'nightroom']],
-  ['furn', 'Furniture', ['wood', 'casest', 'dnfbox', 'rug', 'plant', 'pot', 'season', '_deco']],
+  ['furn', 'Furniture', ['wood', 'casest', 'dnfbox', 'rug', 'plant', 'pot', 'season', '_furn', '_deco']],
   [
     'pet',
     'Animal',
@@ -364,6 +364,7 @@ function czThumb(k, id, v) {
     if (id === 'show') em('\u{1F963}');
     else none();
   } else if (k === 'petmove') em(id === 'full' ? '\u{1F43E}' : '\u{1F4A4}');
+  else if (k === '_furn') em({ goals: '🎯', room: '📚', stats: '📊', night: '\u{1F319}' }[id]);
   else if (k === 'sound') em(id === 'on' ? '\u{1F514}' : '\u{1F515}');
   else if (k === 'buzz') em(id === 'on' ? '✋' : '—');
   else if (k === 'quiet') em(id === 'on' ? '📖' : '—');
@@ -687,6 +688,9 @@ buildPanel = function () {
           (v) => setOwn('_dragon', v, applyLook),
         ),
       );
+    } else if (k === '_furn') {
+      /* which wall the bed, the bowls, the crate and the armchair stand on (js/65-move-furniture.js) */
+      if (typeof furnPicker === 'function') out.append(furnPicker());
     } else if (k === '_deco') {
       /* every decoration you've unlocked, placed anywhere by dragging (js/39-place-decos.js) */
       out.append(decoPicker());

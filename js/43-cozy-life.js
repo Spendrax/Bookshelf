@@ -71,6 +71,8 @@ CZ_TABS.find((t) => t[0] === 'more')[2].splice(3, 0, 'buzz');
   const floor = document.querySelector('#roomv > .floor'),
     back = el('i', 'petbed'),
     front = el('i', 'petbed front');
+  /* moved by you (js/65), the bed stays out day and night; otherwise it only comes out at night */
+  const out = () => back.classList.contains('out');
   back.setAttribute('aria-hidden', 'true');
   front.setAttribute('aria-hidden', 'true');
   floor.append(back, front);
@@ -82,7 +84,7 @@ CZ_TABS.find((t) => t[0] === 'more')[2].splice(3, 0, 'buzz');
   const sync = () => {
     const night = isNight() && sid('pet') !== 'none';
     document.body.classList.toggle('bedtime', night);
-    if (!night && catw.classList.contains('inbed')) catw.classList.remove('inbed');
+    if (!night && !out() && catw.classList.contains('inbed')) catw.classList.remove('inbed');
   };
   setInterval(sync, 6e4);
   sync();
@@ -91,26 +93,45 @@ CZ_TABS.find((t) => t[0] === 'more')[2].splice(3, 0, 'buzz');
   const goBed = () => {
     const way = petWay();
     if (way === 'walk' && !GROUND.includes(catw.dataset.spot)) return false;
-    const fr = floor.getBoundingClientRect(),
+    const { el: fl, kind, zone } = floorOf(wallOf(back)),
+      fr = fl.getBoundingClientRect(),
       br = back.getBoundingClientRect(),
       w = catw.offsetWidth || 52,
       pad = 6,
-      ratio = (br.left + br.width / 2 - fr.left - pad - w / 2) / Math.max(1, fr.width - w - 2 * pad);
-    const a = catw.getBoundingClientRect();
+      ratio = (br.left + br.width / 2 - fr.left - pad - w / 2) / Math.max(1, fr.width - w - 2 * pad),
+      lie = () => {
+        placePet(fl, kind, ratio, zone);
+        catw.classList.add('sleeping', 'inbed');
+        petNext(40000 + Math.random() * 30000);
+      };
+    const a = catw.getBoundingClientRect(),
+      from = petWall(),
+      to = wallOf(back);
     catw.classList.remove('behind');
-    placePet(floor, 'floor', ratio);
+    /* the bed is on another wall: it leaves by that side, and is in bed when you turn there */
+    if (from !== to) {
+      const right = WALLS[to] > WALLS[from],
+        x = right ? innerWidth + 40 : -a.width - 40,
+        y = way === 'fly' ? Math.max(10, a.top - 140) : a.top;
+      petFly(
+        a,
+        { left: x, top: y, width: a.width, height: a.height, bottom: y + a.height },
+        way === 'jump' ? 'walk' : way,
+        right ? -1 : 1,
+        lie,
+      );
+      return true;
+    }
+    placePet(fl, kind, ratio, zone);
     const b = catw.getBoundingClientRect();
     if (Math.abs(a.left - b.left) + Math.abs(a.top - b.top) < 6) {
       catw.classList.add('sleeping', 'inbed');
       return true;
     }
-    petFly(a, b, way, a.left + a.width / 2 > b.left + b.width / 2 ? 1 : -1, () => {
-      placePet(floor, 'floor', ratio);
-      catw.classList.add('sleeping', 'inbed');
-      petNext(40000 + Math.random() * 30000);
-    });
+    petFly(a, b, way, a.left + a.width / 2 > b.left + b.width / 2 ? 1 : -1, lie);
     return true;
   };
+  window.petToBed = goBed;
   const pa = petAct;
   petAct = function () {
     const free =
@@ -118,11 +139,14 @@ CZ_TABS.find((t) => t[0] === 'more')[2].splice(3, 0, 'buzz');
       !document.hidden &&
       !petBusy &&
       !petDrag &&
-      view === 'room' &&
-      petWall() === 'room' &&
+      !turning() &&
+      view === petWall() &&
       catw.offsetParent &&
       !/\b(reading|eating|waiting|purr|inbed)\b/.test(catw.className);
-    if (free && isNight() && Math.random() < 0.5)
+    /* at night, usually; a nap by day when the bed is out. Less often when that means leaving you for another wall */
+    const same = petWall() === wallOf(back),
+      wish = isNight() ? (same ? 0.5 : 0.12) : out() && same ? 0.1 : 0;
+    if (free && Math.random() < wish)
       try {
         if (goBed()) return;
       } catch (e) {}

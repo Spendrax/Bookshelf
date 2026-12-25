@@ -920,7 +920,7 @@ function applyFilter() {
   let n = 0;
   const byId = bookMap();
   /* not searching: only the books still marked from the last search need a touch */
-  document.querySelectorAll('#roomv .bk' + (on ? '' : ':is(.dim, .hit)')).forEach((el) => {
+  document.querySelectorAll(':is(#roomv, #dnfcase) .bk' + (on ? '' : ':is(.dim, .hit)')).forEach((el) => {
     const b = byId.get(el.dataset.id);
     const m = b && matches(b);
     if (on && m) n++;

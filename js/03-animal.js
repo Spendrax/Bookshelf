@@ -450,6 +450,13 @@ const PETSPEED = { cat: 120, fox: 130, dog: 70, hedgehog: 34, turtle: 15, axolot
 const GROUND = ['floor', 'rug', 'wfloor', 'wrug'];
 const petWay = () => PETWAY[sid('pet')] || 'walk';
 const petWall = () => (GV.contains(catw) ? 'goals' : SV.contains(catw) ? 'stats' : 'room');
+/* the bowls (and other furniture, js/65) can stand on the Goals or Stats wall: the wall a thing is on, and the floor
+   of a wall as a place for the animal */
+const wallOf = (e) => (GV.contains(e) ? 'goals' : SV.contains(e) ? 'stats' : 'room');
+const floorOf = (wall) =>
+  wall === 'room'
+    ? { el: document.querySelector('.floor'), kind: 'floor' }
+    : { el: (wall === 'goals' ? GV : SV).querySelector('.wallfloor'), kind: 'wfloor', zone: wall };
 let petBusy = false;
 function petSpots(wall, all) {
   const out = [];
@@ -678,7 +685,7 @@ function petCome(toFloor, after) {
       vw === 'goals' ? renderGoals() : renderStats();
   } catch (e) {}
   const opts = petSpots(vw).reduce((out, s) => {
-    if (!((way === 'fly' || GROUND.includes(s.kind)) && (!toFloor || s.kind === 'floor'))) return out;
+    if (!((way === 'fly' || GROUND.includes(s.kind)) && (!toFloor || /floor$/.test(s.kind)))) return out;
     const t = { ...s, ...petLanding(s, { left: side > 0 ? innerWidth : 0, width: 0 }) };
     if (toFloor || (t.y > 60 && t.y < innerHeight - 6)) out.push(t);
     return out;
@@ -705,7 +712,7 @@ function petCome(toFloor, after) {
 }
 /* get down to the floor from wherever the animal is: one reachable jump/hop at a time, always going lower, until the floor is in reach */
 function petToFloor(ratio, done, n = 0) {
-  const floor = document.querySelector('.floor');
+  const { el: floor, kind: fk, zone: fz } = floorOf(petWall());
   if (!floor || catw.parentElement === floor) {
     done();
     return;
@@ -738,24 +745,24 @@ function petToFloor(ratio, done, n = 0) {
         : way;
     petFly(a, b, mode, fx > b.left + b.width / 2 ? 1 : -1, () => {
       if (el.isConnected) placePet(el, kind, r, zone, idx);
-      else placePet(floor, 'floor', ratio);
+      else placePet(floor, fk, ratio, fz);
       if (mode === 'jump' || mode === 'hop') landSquash();
       next();
     });
   };
   if (way === 'fly' || way === 'walk' || n >= 8) {
-    hop(floor, 'floor', ratio, undefined, undefined, done);
+    hop(floor, fk, ratio, fz, undefined, done);
     return;
   }
   /* come down one level at a time: the next surface below, the nearest one sideways, and the floor only when nothing is left in between */
-  const opts = petSpots('room', true).reduce((out, s) => {
+  const opts = petSpots(petWall(), true).reduce((out, s) => {
     if (s.el === catw.parentElement || GROUND.includes(s.kind) || s.el.offsetParent === null) return out;
     const t = { ...s, ...petLanding(s, a) };
     if (t.y > fy + 24 && t.y < ty - 24) out.push(t);
     return out;
   }, []);
   if (!opts.length) {
-    hop(floor, 'floor', ratio, undefined, undefined, done);
+    hop(floor, fk, ratio, fz, undefined, done);
     return;
   }
   const y0 = Math.min(...opts.map((t) => t.y)),
@@ -782,7 +789,7 @@ function drawBowls() {
 }
 const canEat = () =>
   !reduce &&
-  $('roomv').contains(catw) &&
+  petWall() === wallOf($('bowls')) &&
   getComputedStyle($('bowls')).display !== 'none' &&
   sid('pet') !== 'none';
 function goEat(which, now) {
@@ -796,7 +803,7 @@ function goEat(which, now) {
     }
     which = opts[Math.floor(Math.random() * opts.length)];
   }
-  const floor = document.querySelector('.floor');
+  const floor = $('bowls').parentElement;
   let tok = ++eatTok;
   const walkOver = () => {
     if (tok !== eatTok) return;
@@ -881,7 +888,7 @@ document.querySelectorAll('.bowl').forEach(
       );
       const which = b.id === 'foodbowl' ? 'food' : 'water';
       /* the animal is on another wall: it comes in from that side along the floor, then goes to the bowl */
-      if (sid('pet') !== 'none' && !reduce && !petBusy && !$('roomv').contains(catw)) {
+      if (sid('pet') !== 'none' && !reduce && !petBusy && petWall() !== wallOf($('bowls'))) {
         if (petCome(true, () => goEat(which))) toast(L('Snack time!'));
         return;
       }
@@ -1096,7 +1103,7 @@ function closeModal(savedId) {
   const id = savedId || (cur && cur.id),
     b = id && books.find((x) => x.id === id),
     el = b && document.querySelector('.bk[data-id="' + id + '"]');
-  if (b && el && !reduce) {
+  if (b && el && !reduce && wallEl(WALLS[view]).contains(el)) {
     el.scrollIntoView({ block: 'nearest' });
     const from = bookRect(),
       to = el.getBoundingClientRect();
@@ -1180,7 +1187,8 @@ function dragLoop() {
 function dragUpdate() {
   const s = drag.s;
   s.style.transform = `translate(${drag.px - drag.x}px,${drag.py - drag.y + RV.scrollTop - drag.sy}px) scale(1.06)`;
-  const all = [...sceneEl.querySelectorAll('.bk')],
+  /* with the crate on another wall (js/65) its books still count: the drop puts every book back in order */
+  const all = [...new Set([...sceneEl.querySelectorAll('.bk'), ...$('dnfcase').querySelectorAll('.bk')])],
     others = all.filter((o) => o !== s);
   let best = null,
     bd = 1e9;

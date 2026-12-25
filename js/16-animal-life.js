@@ -261,7 +261,7 @@
   }
   function waitAtBowl() {
     if (!canEat() || petBusy) return false;
-    const floor = document.querySelector('.floor'),
+    const floor = $('bowls').parentElement,
       go = () => {
         const fr = floor.getBoundingClientRect(),
           br = $('foodbowl').getBoundingClientRect(),

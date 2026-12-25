@@ -161,3 +161,27 @@ body.resting .cat :is(.body, .tail, .btail, .ear2),
 body.resting .cat :is(.phem, .hhsmoke) circle {
   animation: none;
 }
+
+/* ---------- moving the furniture (js/65-move-furniture.js) ---------- */
+/* the floors of the Goals and Stats walls make room for what stands on them */
+.wallfloor:has(> .crate) {
+  min-height: 152px;
+}
+body.grown-chair .wallfloor:has(> .armchair) {
+  margin-top: 56px;
+}
+body.decoedit :is(.petbed, .armchair, #bowls, #dnfcase) {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+.furncopy {
+  opacity: 1;
+  pointer-events: none;
+}
+.wallfloor .petbed.out {
+  z-index: 2;
+}
+.wallfloor .petbed.front.out {
+  z-index: 5;
+}

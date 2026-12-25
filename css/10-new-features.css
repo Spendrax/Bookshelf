@@ -257,14 +257,15 @@ body.decoedit .pdeco {
   z-index: 5;
 }
 .catw.inbed ~ .petbed.front,
-.floor:has(> .catw.inbed) .petbed.front {
+:is(.floor, .wallfloor):has(> .catw.inbed) .petbed.front {
   height: 22px;
   top: 12px;
   background:
     linear-gradient(#e7a3b5, #d98aa0) top / 100% 11px no-repeat,
     repeating-linear-gradient(90deg, #b88048 0 5px, #93613a 5px 8px);
 }
-body.bedtime .petbed {
+body.bedtime .petbed,
+.petbed.out {
   opacity: 1;
 }
 /* morning: a long stretch, then a yawn */
