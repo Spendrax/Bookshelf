@@ -513,7 +513,13 @@ function badgeList() {
     ['h100', '\u{1F496}', 'Beloved', 'Get 100 hearts from your animal', (+goals.hearts || 0) >= 100],
     ['h1k', '\u{1F49E}', 'Best friends', 'Get 1,000 hearts from your animal', (+goals.hearts || 0) >= 1000],
     ['h10k', '\u{1F451}', 'Soulmates', 'Get 10,000 hearts from your animal', (+goals.hearts || 0) >= 10000],
-    ['podium', '\u{1F3C6}', 'On the podium', 'Reach the top 3 of the hearts leaderboard', (+goals.lbBest || 99) <= 3],
+    [
+      'podium',
+      '\u{1F3C6}',
+      'On the podium',
+      'Reach the top 3 of the hearts leaderboard',
+      (+goals.lbBest || 99) <= 3,
+    ],
   ];
 }
 function badgeCard() {
@@ -819,18 +825,22 @@ const TOUR = [
     'Open Customize to change the walls, the furniture, the clock and your little animal. Try tapping the lamp, the bowls and the animal too.',
   ],
 ];
-let tourI = 0;
+/* the very first time shows only the basics: the rest introduces itself over the first weeks (js/63). From About, the
+   whole tour plays */
+const TOUR_BASICS = 5;
+let tourI = 0,
+  tourSteps = TOUR;
 function tourDraw() {
-  const s = TOUR[tourI];
+  const s = tourSteps[tourI];
   $('tourico').textContent = s[0];
   $('tourh').textContent = L(s[1]);
   $('tourp').textContent = L(s[2]);
   const d = $('tourdots');
   d.replaceChildren();
-  TOUR.forEach((_, i) => d.append(el('i', i === tourI ? 'on' : '')));
+  tourSteps.forEach((_, i) => d.append(el('i', i === tourI ? 'on' : '')));
   $('tourskip').textContent = L('Skip');
-  $('tourskip').style.visibility = tourI === TOUR.length - 1 ? 'hidden' : '';
-  $('tournext').textContent = L(tourI === TOUR.length - 1 ? 'Start' : 'Next');
+  $('tourskip').style.visibility = tourI === tourSteps.length - 1 ? 'hidden' : '';
+  $('tournext').textContent = L(tourI === tourSteps.length - 1 ? 'Start' : 'Next');
   tourTurnDemo();
 }
 /* on "Turn around the room", the room shows it: it turns to Goals, then to Stats, then back, and the two buttons
@@ -839,7 +849,7 @@ let tourDemo = [];
 function tourTurnDemo() {
   tourDemo.forEach(clearTimeout);
   tourDemo = [];
-  if (TOUR[tourI][1] !== 'Turn around the room') {
+  if (tourSteps[tourI][1] !== 'Turn around the room') {
     if (view !== 'room' && $('tourov').classList.contains('on')) go(0);
     return;
   }
@@ -855,7 +865,8 @@ function tourTurnDemo() {
   step(3900, () => (glow('statsbtn'), go(1)));
   step(5800, () => go(0));
 }
-function tourOpen() {
+function tourOpen(basics) {
+  tourSteps = basics ? TOUR.slice(0, TOUR_BASICS) : TOUR;
   tourI = 0;
   tourDraw();
   $('tourov').classList.add('on');
@@ -870,7 +881,7 @@ function tourClose() {
   } catch (e) {}
 }
 $('tournext').onclick = () => {
-  if (tourI < TOUR.length - 1) {
+  if (tourI < tourSteps.length - 1) {
     tourI++;
     tourDraw();
   } else tourClose();
@@ -898,7 +909,7 @@ $('tourbtn').onclick = () => {
     }, 700);
   else if (!seen && !navigator.webdriver)
     setTimeout(() => {
-      if (!document.querySelector('.ov.on')) tourOpen();
+      if (!document.querySelector('.ov.on')) tourOpen(true);
     }, 900);
 }
 

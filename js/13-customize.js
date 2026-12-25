@@ -367,6 +367,7 @@ function czThumb(k, id, v) {
   else if (k === 'sound') em(id === 'on' ? '\u{1F514}' : '\u{1F515}');
   else if (k === 'buzz') em(id === 'on' ? '✋' : '—');
   else if (k === 'quiet') em(id === 'on' ? '📖' : '—');
+  else if (k === 'calm') em({ auto: '📲', on: '💤', off: '❄' }[id]);
   else if (k === 'mailc')
     i.innerHTML = '<svg viewBox="4 4 38 48" width="40" height="44">' + mailSvg(id) + '</svg>';
   else i.textContent = '';

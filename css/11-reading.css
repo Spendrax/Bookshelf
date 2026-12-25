@@ -114,3 +114,50 @@ body.quiet .guest {
 .guest .psay {
   margin-left: var(--off, 0px);
 }
+
+/* ---------- find anything (js/61-find-anything.js): what the search box found in the app ---------- */
+.findlist {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+}
+.findlist:empty {
+  display: none;
+}
+.findhit {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font: 15px system-ui, sans-serif;
+  text-align: left;
+}
+.findhit b {
+  font-weight: 600;
+}
+.findhit small {
+  color: var(--muted);
+  text-align: right;
+}
+.findbtn {
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+/* ---------- calm animations (js/62-calm-animations.js): the endless little loops rest; walks and taps still move ---------- */
+body.resting .leaves {
+  display: none;
+}
+body.resting #lights .bulb,
+body.resting .window :is(.wx, .cloud, .stars),
+body.resting .bookland *,
+body.resting .cat :is(.body, .tail, .btail, .ear2),
+body.resting .cat :is(.phem, .hhsmoke) circle {
+  animation: none;
+}

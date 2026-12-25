@@ -126,8 +126,11 @@ async function spiritHatch() {
 /* ---------- "What's new" card: shown once after an important update (people who just installed don't get it).
    For the next important update: give NEWS a new id and new lines (and add their translations to the files in i18n/). ---------- */
 const NEWS = {
-  id: '2026-12-25a',
+  id: '2026-12-25b',
   items: [
+    '🔎 The search box finds more than books: type “lamp”, “backup” or “language” and it takes you there.',
+    '💞 Your year together: open “Your year in books” to see the year you and your partner read, side by side.',
+    '💤 When your battery is low or the phone is slow, the room’s animations rest by themselves.',
     '🐾 Your partner’s animal now really visits: it stays about 5 minutes, explores your shelves, plays with your animal and tells you what your partner is reading.',
   ],
 };

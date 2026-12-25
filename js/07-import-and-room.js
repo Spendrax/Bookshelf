@@ -441,6 +441,74 @@ function fitText(x, t, w) {
   while (t.length > 1 && x.measureText(t + '…').width > w) t = t.slice(0, -1);
   return t + '…';
 }
+/* the pieces every "in books" picture is made of (also js/64): the striped wall in your room's colours, one book's
+   spine, and the window that shows the result */
+function yrPaper() {
+  const W = 1080,
+    H = 1350,
+    c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const x = c.getContext('2d');
+  const cs = getComputedStyle(document.documentElement),
+    v = (n, d) => cs.getPropertyValue(n).trim() || d;
+  const wall = v('--wall', '#e9dcc4'),
+    wall2 = v('--wall2', '#e3d4b9'),
+    wood = v('--wood', '#9a6538'),
+    wood2 = v('--wood2', '#6d4523'),
+    ink = v('--ink', '#2a2118'),
+    muted = v('--muted', '#7a6a58'),
+    cardc = v('--card', '#fffaf1'),
+    acc = v('--acc', '#8b2e2e');
+  for (let i = 0; i < W; i += 92) {
+    x.fillStyle = wall;
+    x.fillRect(i, 0, 46, H);
+    x.fillStyle = wall2;
+    x.fillRect(i + 46, 0, 46, H);
+  }
+  return { x, c, W, H, wood, wood2, ink, muted, cardc, acc };
+}
+function yrSpine(x, b, bx, base, bw, bh) {
+  x.fillStyle = b.color || '#8b2e2e';
+  x.fillRect(bx, base - bh, bw, bh);
+  const gr = x.createLinearGradient(bx, 0, bx + bw, 0);
+  gr.addColorStop(0, 'rgba(0,0,0,.3)');
+  gr.addColorStop(0.3, 'rgba(255,255,255,.12)');
+  gr.addColorStop(1, 'rgba(0,0,0,.25)');
+  x.fillStyle = gr;
+  x.fillRect(bx, base - bh, bw, bh);
+  x.fillStyle = 'rgba(255,255,255,.35)';
+  x.fillRect(bx + 3, base - bh + 14, bw - 6, 3);
+  /* the title down the spine, like on the shelf: light letters on dark books, dark letters on light ones */
+  {
+    const m = /^#?([0-9a-f]{6})$/i.exec(b.color || ''),
+      n = m ? parseInt(m[1], 16) : 0x8b2e2e,
+      lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+    x.save();
+    x.translate(bx + bw / 2, base - bh + 28);
+    x.rotate(Math.PI / 2);
+    x.textAlign = 'left';
+    x.textBaseline = 'middle';
+    x.fillStyle = lum > 0.62 ? 'rgba(30,22,14,.9)' : 'rgba(255,250,240,.95)';
+    x.font = '600 ' + Math.max(13, Math.min(19, bw - 12)) + 'px Georgia, serif';
+    x.fillText(fitText(x, b.title || '', bh - 44), 0, 1);
+    x.restore();
+  }
+}
+async function yrShow(c, name, alt) {
+  $('yrimg').src = c.toDataURL('image/png');
+  $('yrimg').alt = alt;
+  yrName = name;
+  yrBlob = await new Promise((r) => c.toBlob(r, 'image/png'));
+  let canShare = false;
+  try {
+    canShare = !!(
+      navigator.canShare && navigator.canShare({ files: [new File([yrBlob], yrName, { type: 'image/png' })] })
+    );
+  } catch (e) {}
+  $('yrshare').hidden = !canShare;
+  $('yrov').classList.add('on');
+}
 async function makeReview(y) {
   const set = allReads().filter((b) => (b.finished || '').startsWith(y));
   /* a year ("2026") or one month of it ("2026-11"), named in words on the picture */
@@ -467,28 +535,7 @@ async function makeReview(y) {
       return out;
     }, [])
     .sort((a, b) => a.d - b.d)[0];
-  const W = 1080,
-    H = 1350,
-    c = document.createElement('canvas');
-  c.width = W;
-  c.height = H;
-  const x = c.getContext('2d');
-  const cs = getComputedStyle(document.documentElement),
-    v = (n, d) => cs.getPropertyValue(n).trim() || d;
-  const wall = v('--wall', '#e9dcc4'),
-    wall2 = v('--wall2', '#e3d4b9'),
-    wood = v('--wood', '#9a6538'),
-    wood2 = v('--wood2', '#6d4523'),
-    ink = v('--ink', '#2a2118'),
-    muted = v('--muted', '#7a6a58'),
-    cardc = v('--card', '#fffaf1'),
-    acc = v('--acc', '#8b2e2e');
-  for (let i = 0; i < W; i += 92) {
-    x.fillStyle = wall;
-    x.fillRect(i, 0, 46, H);
-    x.fillStyle = wall2;
-    x.fillRect(i + 46, 0, 46, H);
-  }
+  const { x, c, W, H, wood, wood2, ink, muted, cardc, acc } = yrPaper();
   const rr = (X, Y, w, h, r) => {
     x.beginPath();
     if (x.roundRect) x.roundRect(X, Y, w, h, r);
@@ -546,31 +593,7 @@ async function makeReview(y) {
       bx += bw + 3;
       continue;
     }
-    x.fillStyle = b.color || '#8b2e2e';
-    x.fillRect(bx, base - bh, bw, bh);
-    const gr = x.createLinearGradient(bx, 0, bx + bw, 0);
-    gr.addColorStop(0, 'rgba(0,0,0,.3)');
-    gr.addColorStop(0.3, 'rgba(255,255,255,.12)');
-    gr.addColorStop(1, 'rgba(0,0,0,.25)');
-    x.fillStyle = gr;
-    x.fillRect(bx, base - bh, bw, bh);
-    x.fillStyle = 'rgba(255,255,255,.35)';
-    x.fillRect(bx + 3, base - bh + 14, bw - 6, 3);
-    /* the title down the spine, like on the shelf: light letters on dark books, dark letters on light ones */
-    {
-      const m = /^#?([0-9a-f]{6})$/i.exec(b.color || ''),
-        n = m ? parseInt(m[1], 16) : 0x8b2e2e,
-        lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
-      x.save();
-      x.translate(bx + bw / 2, base - bh + 28);
-      x.rotate(Math.PI / 2);
-      x.textAlign = 'left';
-      x.textBaseline = 'middle';
-      x.fillStyle = lum > 0.62 ? 'rgba(30,22,14,.9)' : 'rgba(255,250,240,.95)';
-      x.font = '600 ' + Math.max(13, Math.min(19, bw - 12)) + 'px Georgia, serif';
-      x.fillText(fitText(x, b.title || '', bh - 44), 0, 1);
-      x.restore();
-    }
+    yrSpine(x, b, bx, base, bw, bh);
     bx += bw + 3;
   }
   x.fillStyle = wood;
@@ -616,18 +639,7 @@ async function makeReview(y) {
   x.fillStyle = acc;
   x.font = '600 28px system-ui, sans-serif';
   x.fillText(L('My Bookshelf'), W / 2, H - 50);
-  $('yrimg').src = c.toDataURL('image/png');
-  $('yrimg').alt = L('My {y} in books', { y: yl });
-  yrName = `my-${y}-in-books.png`;
-  yrBlob = await new Promise((r) => c.toBlob(r, 'image/png'));
-  let canShare = false;
-  try {
-    canShare = !!(
-      navigator.canShare && navigator.canShare({ files: [new File([yrBlob], yrName, { type: 'image/png' })] })
-    );
-  } catch (e) {}
-  $('yrshare').hidden = !canShare;
-  $('yrov').classList.add('on');
+  await yrShow(c, `my-${y}-in-books.png`, L('My {y} in books', { y: yl }));
 }
 $('yrbtn').onclick = () =>
   makeReview(stYear === 'all' || !stYear ? String(new Date().getFullYear()) : stYear);

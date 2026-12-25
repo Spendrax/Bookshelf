@@ -18,7 +18,7 @@
 <div class="banner" id="iosbanner" hidden><span data-i18n>On iPhone, Safari erases saved books after 7 days without a visit. Install the app on your home screen to keep them.</span><button type="button" class="fbtn pri2" id="iosinst" data-i18n>📲 Install</button><button type="button" class="fbtn" id="ioslater" data-i18n>Later</button></div>
 <div class="banner" id="bkbanner" hidden><span id="bkmsg"></span><button type="button" class="fbtn pri2" id="bknow" data-i18n>Back up now</button><button type="button" class="fbtn" id="bklater" data-i18n>Later</button></div>
 <div class="banner" id="wrbanner" hidden><span id="wrmsg"></span><button type="button" class="fbtn pri2" id="wropen" data-i18n>Open it</button><button type="button" class="fbtn" id="wrlater" data-i18n>Later</button></div>
-<div class="finder" id="finder"><input id="q" type="search" placeholder="Search title, author or tag" aria-label="Search your books" data-i18n-ph data-i18n-aria autocomplete="off"><button type="button" class="fbtn tagf" id="tagfbtn">🏷 Tags</button><div class="tagbar" id="tagbar"></div><span id="matchinfo" aria-live="polite"></span></div>
+<div class="finder" id="finder"><input id="q" type="search" placeholder="Search books or the app" aria-label="Search books or the app" data-i18n-ph data-i18n-aria autocomplete="off"><button type="button" class="fbtn tagf" id="tagfbtn">🏷 Tags</button><div class="tagbar" id="tagbar"></div><span id="matchinfo" aria-live="polite"></span><div class="findlist" id="findlist"></div></div>
 <div class="scene">
  <div class="leftcol">
  <div class="window" id="win"><div class="sky"><i class="stars"></i><i class="orb"></i><i class="cloud"></i><i class="cloud c2"></i><i class="wx"></i></div><i class="sill"></i><div class="wclock" id="wclock" role="img" aria-label="Clock"><i class="hh"></i><i class="mh"></i><i class="sh"></i></div><div class="therm" id="therm" role="button" tabindex="0" aria-label="Temperature"><i class="tube"></i><i class="bulb"></i><b id="thermv">–°</b></div><div class="catw" id="catw" data-spot="sill"><svg class="cat" viewBox="0 0 60 56" role="img" aria-label="Cat (click me)"><path class="tail ct" d="M44 50c14-2 14-20 4-24" fill="none" stroke-width="6" stroke-linecap="round"/><g class="body"><ellipse class="c" cx="28" cy="40" rx="18" ry="15"/><path class="st" d="M22 28v8M29 28v8M36 30v7" fill="none" stroke-width="2.5" stroke-linecap="round"/></g><circle class="c" cx="24" cy="20" r="12"/><path class="c" d="M13 14l2-12 9 7z"/><path class="c ear2" d="M35 14l-2-12-9 7z"/><circle class="eye" cx="20" cy="19" r="1.8"/><circle class="eye" cx="28" cy="19" r="1.8"/><path class="nose" d="M22 24l2 2 2-2" fill="none" stroke-width="1.2"/></svg></div></div>
@@ -172,7 +172,7 @@
 <div class="ov" id="instov"><div class="pnl" role="dialog" aria-modal="true" aria-labelledby="insttitle"><h2 id="insttitle" data-i18n>Install My Bookshelf</h2>
 <p id="instfor" class="fbnote"></p><ol id="inststeps" class="inststeps"></ol><p id="instnote" class="fbnote"></p>
 <div class="btns"><button type="button" class="pri" id="instx" data-i18n>Got it</button></div></div></div>
-<div class="ov" id="yrov"><div class="yrbox" role="dialog" aria-modal="true" aria-label="Your year in books" data-i18n-aria><img id="yrimg" alt=""><div class="yrbtns"><button type="button" class="pri2" id="yrshare" data-i18n>Share</button><button type="button" id="yrsave" data-i18n>Save image</button><button type="button" id="yrlink" hidden data-i18n>🔗 Share a link</button><button type="button" id="yrclose" data-i18n>Close</button></div></div></div>
+<div class="ov" id="yrov"><div class="yrbox" role="dialog" aria-modal="true" aria-label="Your year in books" data-i18n-aria><img id="yrimg" alt=""><div class="yrbtns"><button type="button" class="pri2" id="yrus" hidden></button><button type="button" class="pri2" id="yrshare" data-i18n>Share</button><button type="button" id="yrsave" data-i18n>Save image</button><button type="button" id="yrlink" hidden data-i18n>🔗 Share a link</button><button type="button" id="yrclose" data-i18n>Close</button></div></div></div>
 <div class="ov" id="genov"><div class="pnl" role="dialog" aria-modal="true" aria-labelledby="gentitle"><h2 id="gentitle" data-i18n>Choose genres</h2><div class="taglist" id="genlist"></div><div class="btns"><button type="button" class="pri" id="gendone" data-i18n>Done</button></div></div></div>
 <div class="rpill" id="rpill" hidden role="status"><span id="rptitle"></span><b id="rptime">0:00</b><button type="button" id="rpamb"></button><button type="button" id="rpstop" data-i18n>Stop</button></div>
 <div id="toast"></div>
@@ -237,4 +237,8 @@
 <script src="js/58-tonight.js"></script>
 <script src="js/59-quiet.js"></script>
 <script src="js/60-visitor.js"></script>
+<script src="js/61-find-anything.js"></script>
+<script src="js/62-calm-animations.js"></script>
+<script src="js/63-first-weeks.js"></script>
+<script src="js/64-year-together.js"></script>
 </body></html>
