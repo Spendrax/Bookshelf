@@ -176,7 +176,8 @@ body.decoedit :is(.petbed, .armchair, #bowls, #dnfcase) {
   touch-action: none;
 }
 .furncopy {
-  opacity: 1;
+  position: fixed;
+  z-index: 60;
   pointer-events: none;
 }
 .wallfloor .petbed.out {

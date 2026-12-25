@@ -431,8 +431,12 @@ function turnStart() {
     if (fvis && f) {
       /* never shorter than its own smallest height: the room's floor has to stay tall enough for the "Didn't finish"
          crate, or the crate hangs below it and you can scroll down to the wall under the floor */
+      /* while Customize is open every wall has empty space under its floor (for the drawer): that part isn't floor, and
+         counting it left all three walls with a floor as tall as the screen */
+      const under = parseFloat(getComputedStyle(e).paddingBottom) || 0;
       f.style.minHeight =
-        Math.max(parseFloat(getComputedStyle(f).minHeight) || 0, Math.ceil(innerHeight - ftop)) + 'px';
+        Math.max(parseFloat(getComputedStyle(f).minHeight) || 0, Math.ceil(innerHeight - ftop - under)) +
+        'px';
       e.scrollTop = e.scrollHeight;
       e.scrollTop += f.getBoundingClientRect().top - ftop;
     } else {

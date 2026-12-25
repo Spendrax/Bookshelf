@@ -154,10 +154,16 @@
     e.stopPropagation();
     const els = piece[2](),
       r = els[0].getBoundingClientRect(),
-      c = els[0].cloneNode(true);
-    c.removeAttribute('id');
-    c.classList.add('furncopy');
-    c.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;right:auto;width:${r.width}px;height:${r.height}px;margin:0;z-index:60`;
+      c = el('div', 'furncopy');
+    c.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
+    /* every part of it: the bed is two pieces, its back and its front */
+    els.forEach((x) => {
+      const q = x.getBoundingClientRect(),
+        part = x.cloneNode(true);
+      part.removeAttribute('id');
+      part.style.cssText = `position:absolute;left:${q.left - r.left}px;top:${q.top - r.top}px;right:auto;width:${q.width}px;height:${q.height}px;margin:0`;
+      c.append(part);
+    });
     document.body.append(c);
     els.forEach((x) => (x.style.visibility = 'hidden'));
     carry = {
