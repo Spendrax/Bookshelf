@@ -913,11 +913,15 @@ function matches(b) {
   const q = $('q').value.trim().toLowerCase();
   return !q || [b.title, b.author || '', ...tl].some((x) => x.toLowerCase().includes(q));
 }
+/* every book by its id: looking each one up in the whole list was slow with a few hundred books */
+const bookMap = () => new Map(books.map((b) => [String(b.id), b]));
 function applyFilter() {
   const on = selTags.size > 0 || !!$('q').value.trim();
   let n = 0;
-  document.querySelectorAll('#roomv .bk').forEach((el) => {
-    const b = books.find((x) => x.id === el.dataset.id);
+  const byId = bookMap();
+  /* not searching: only the books still marked from the last search need a touch */
+  document.querySelectorAll('#roomv .bk' + (on ? '' : ':is(.dim, .hit)')).forEach((el) => {
+    const b = byId.get(el.dataset.id);
     const m = b && matches(b);
     if (on && m) n++;
     el.classList.toggle('dim', on && !m);

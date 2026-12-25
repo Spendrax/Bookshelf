@@ -32,3 +32,28 @@
     return r;
   };
 }
+
+/* ---------- the stats and goals walls are drawn again in a quiet moment after your books change, one at a time, instead
+   of both at the very start of your next turn (that start froze for up to half a second with a few hundred books) ---------- */
+{
+  let touched = 0;
+  ['pointerdown', 'pointermove', 'scroll', 'keydown'].forEach((t) =>
+    document.addEventListener(t, () => (touched = Date.now()), { capture: true, passive: true }),
+  );
+  const quiet = () =>
+    view === 'room' && !turning() && !swipe && !drag && !document.hidden && Date.now() - touched > 900;
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 50));
+  setInterval(() => {
+    if (!quiet() || GV.hidden || !wallsOld(300000)) return;
+    const v = dataVer;
+    idle(() => {
+      if (!quiet() || v !== dataVer) return;
+      renderStats();
+      setTimeout(() => {
+        if (!quiet() || v !== dataVer) return;
+        renderGoals();
+        wallsDone();
+      }, 300);
+    }, { timeout: 500 });
+  }, 700);
+}

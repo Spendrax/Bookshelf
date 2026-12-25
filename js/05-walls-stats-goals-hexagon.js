@@ -383,29 +383,30 @@ function hexT(phi, back) {
 }
 const turning = () => !!turning.busy;
 let TFL = [];
+/* the side walls no longer match your books, or were drawn longer ago than this. js/49 draws them again in a quiet
+   moment, so a turn rarely has to */
+const wallsOld = (ms) =>
+  dataVer !== wallVer ||
+  Date.now() - wallAt > ms ||
+  lang !== wallLang ||
+  !SV.querySelector('.card') ||
+  !GV.querySelector('.card');
+const wallsDone = () => ((wallVer = dataVer), (wallAt = Date.now()), (wallLang = lang));
 function turnStart() {
   if (turning()) return;
   turning.busy = true;
   clearTimeout(turnStart.rest);
+  clearTimeout(turnEnd.settle);
   document.body.classList.remove('restwalls');
   /* only rebuild the other walls when something changed: rebuilding them every time made the start of a turn stutter */
-  if (
-    dataVer !== wallVer ||
-    Date.now() - wallAt > 60000 ||
-    lang !== wallLang ||
-    !SV.querySelector('.card') ||
-    !GV.querySelector('.card')
-  ) {
+  if (wallsOld(600000)) {
     if (view !== 'stats') renderStats();
     if (view !== 'goals') renderGoals();
-    wallVer = dataVer;
-    wallAt = Date.now();
-    wallLang = lang;
+    wallsDone();
   }
   RV.classList.remove('away');
   hexWalls().forEach(([e]) => {
     e.hidden = false;
-    e.inert = false;
   });
   /* your partner's books go on their shelves now, before you get there: if their room was drawn while it was out
      of sight, it waited empty, and filling it as you arrived made it jump */
@@ -481,7 +482,6 @@ function turnEnd() {
   /* nothing is hidden, shown, created or removed when you land: on some phones that made the books blink for a frame. The other two walls simply wait just off screen, switched off (inert), ready for the next turn */
   hexWalls().forEach(([e, j]) => {
     const on = j === k;
-    e.inert = !on;
     e.style.transformOrigin = '';
     e.style.transform = on ? '' : `translateX(${hexD(j - k) < 0 ? -100.5 : 100.5}vw)`;
   });
@@ -491,8 +491,14 @@ function turnEnd() {
   } else {
     RV.classList.add('away');
     document.body.classList.add('onstats');
-    wallEl(k).focus({ preventScroll: true });
   }
+  /* switching walls on and off makes the phone recheck everything on them: done just after landing, not during the last
+     frame of the turn, where it showed as a hitch */
+  clearTimeout(turnEnd.settle);
+  turnEnd.settle = setTimeout(() => {
+    hexWalls().forEach(([e, j]) => (e.inert = j !== k));
+    if (k !== 0) wallEl(k).focus({ preventScroll: true });
+  }, 60);
   clearTimeout(turnStart.rest);
   turnStart.rest = setTimeout(() => {
     if (!turning()) document.body.classList.add('restwalls');
@@ -509,9 +515,7 @@ setTimeout(() => {
     if (turning() || view !== 'room' || !GV.hidden) return;
     if (!SV.querySelector('.card')) renderStats();
     if (!GV.querySelector('.card')) renderGoals();
-    wallVer = dataVer;
-    wallAt = Date.now();
-    wallLang = lang;
+    wallsDone();
     [
       [GV, -100.5],
       [SV, 100.5],

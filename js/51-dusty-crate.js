@@ -21,8 +21,9 @@
     const crate = $('dnfcase');
     if (!crate) return;
     /* the books themselves: greyer with time (a little after a month, more after six) */
+    const byId = bookMap();
     crate.querySelectorAll('.bk').forEach((el) => {
-      const b = books.find((x) => String(x.id) === el.dataset.id),
+      const b = byId.get(el.dataset.id),
         d = b ? since(b) : 0;
       el.dataset.dust = d > 180 ? '2' : d > 30 ? '1' : '';
     });

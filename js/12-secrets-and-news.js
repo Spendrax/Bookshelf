@@ -472,8 +472,9 @@ document.querySelector('.scene').addEventListener('contextmenu', (e) => {
 /* the search and the tag filter also dim the books on your own shelves */
 function csFilter() {
   const on = selTags.size > 0 || !!$('q').value.trim();
+  const byId = bookMap();
   document.querySelectorAll('.case.cs .csb').forEach((e) => {
-    const b = books.find((x) => x.id === e.dataset.id),
+    const b = byId.get(e.dataset.id),
       m = b && matches(b);
     e.classList.toggle('dim', on && !m);
     e.classList.toggle('hit', on && !!m);

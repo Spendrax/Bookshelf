@@ -5,12 +5,13 @@
   const MONTH = 30 * 864e5;
   const age = () => {
     if (partnerCopy.on) return;
-    const rows = [...document.querySelectorAll('#shelf .row')];
+    const byId = bookMap(),
+      rows = [...document.querySelectorAll('#shelf .row')];
     rows.forEach((row, i) => {
       /* the top shelf gets the most sun */
       const sun = i === 0 ? 1 : 0.55;
       row.querySelectorAll('.spine').forEach((s) => {
-        const b = books.find((x) => String(x.id) === s.dataset.id);
+        const b = byId.get(s.dataset.id);
         if (!b) return;
         const t = Date.parse(b.finished || ''),
           f = t ? Math.min(1, Math.max(0, (Date.now() - t) / MONTH / 24)) * sun : 0;
