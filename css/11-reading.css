@@ -105,3 +105,12 @@ body.quiet .leaves,
 body.quiet :is(#roomv, #goalsv, #statsv) .pdeco:not(.mail) {
   display: none !important;
 }
+
+/* ---------- the visitor (js/60-visitor.js) ---------- */
+body.quiet .guest {
+  display: none !important;
+}
+/* what it says is moved in from the edge of the screen (--off, set in js/60) */
+.guest .psay {
+  margin-left: var(--off, 0px);
+}

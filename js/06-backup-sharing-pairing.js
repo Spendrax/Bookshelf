@@ -937,8 +937,9 @@ function pSnap(p, done) {
   return true;
 }
 const pAtRest = () => view === 'proom' && !turning() && document.visibilityState === 'visible' && !PRV.hidden;
-function pSet(x, y) {
-  const w = pPet.w;
+/* these two also move the visitor in your room (js/60): p is the animal to move */
+function pSet(x, y, p = pPet) {
+  const w = p.w;
   w.style.left = x + 'px';
   /* never below their floor (a spot measured too early made the wall scroll on and on) */
   const box = w.parentElement,
@@ -946,8 +947,8 @@ function pSet(x, y) {
     maxY = fl ? fl.getBoundingClientRect().bottom - box.getBoundingClientRect().top - 6 : y;
   y = Math.min(y, maxY);
   w.style.top = y - w.offsetHeight + 'px';
-  pPet.x = x;
-  pPet.y = y;
+  p.x = x;
+  p.y = y;
 }
 function pPetPlace() {
   if (!pPet) return;
@@ -959,13 +960,12 @@ function pPetPlace() {
   pPet.spot = sp;
   pSet(sp.x0 + Math.random() * Math.max(1, sp.x1 - sp.x0), sp.y);
 }
-function pGo(sp, x, mode, done) {
-  const p = pPet,
-    w = p.w,
+function pGo(sp, x, mode, done, p = pPet) {
+  const w = p.w,
     a = { x: p.x, y: p.y },
     dir = x > a.x + 1 ? -1 : x < a.x - 1 ? 1 : +getComputedStyle(w).getPropertyValue('--dir') || 1;
   w.style.setProperty('--dir', dir);
-  pSet(x, sp.y);
+  pSet(x, sp.y, p);
   p.spot = sp;
   const dx = a.x - x,
     dy = a.y - sp.y,

@@ -507,11 +507,6 @@ body.grown-gold .scene > .case:not(.small) {
 .floor:has(> .crate) {
   min-height: 152px;
 }
-/* at night the basket takes the visitor's usual spot: it stops a little before it */
-body.bedtime .ppet.visitor.in:not(.reader) {
-  right: 30%;
-}
-
 /* ---------- secret animals (js/48-secret-animals.js) ---------- */
 /* the ghost cat and the fae sprite float instead of standing; the ghost is see-through and glows (more at night) */
 .cat .gcat .gfl,

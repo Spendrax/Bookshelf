@@ -227,7 +227,8 @@
 .spirit .cat .wear {
   opacity: 0.75;
 }
-/* the partner's animal, visiting: walks in from the right along the floor */
+/* the partner's animal, when you read together (js/47): walks in from the right along the floor.
+   The one that visits by itself moves on its own: js/60 */
 .ppet.visitor {
   position: absolute;
   top: 12px;
@@ -249,14 +250,6 @@
   display: block;
   width: 100%;
   height: auto;
-}
-.ppet.visitor.vhop svg {
-  animation: vhop 0.5s ease-out;
-}
-@keyframes vhop {
-  40% {
-    translate: 0 -14px;
-  }
 }
 .ppet.visitor .psay {
   bottom: calc(100% + 30px);
