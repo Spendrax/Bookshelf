@@ -218,7 +218,7 @@ async function importFile(file) {
     }
     store();
     render();
-    return;
+    return true;
   }
   const nb = csvBooks(parseCSV(text));
   if (!nb) {
@@ -669,7 +669,7 @@ document.addEventListener(
     if (e.key !== 'Escape') return;
     if ($('askov').classList.contains('on')) {
       e.stopImmediatePropagation();
-      askDone && askDone(false);
+      askDone && askDone(null);
     } else if ($('qov').classList.contains('on')) {
       e.stopImmediatePropagation();
       closeQuote();

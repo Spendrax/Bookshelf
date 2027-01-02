@@ -1491,7 +1491,7 @@ const BACK = {
   tagov: 'tagdone',
   qov: 'qcancel',
   arrov: 'arrx',
-  askov: 'askno',
+  askov: () => askDone && askDone(null),
   tourov: () => tourClose(),
   safeov: 'safex',
   aboutov: 'aboutx',

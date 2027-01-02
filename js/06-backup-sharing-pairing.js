@@ -1,8 +1,9 @@
 /* ---------- a small in-page question box (works where pop-ups don't) ---------- */
+/* answers true or false for its two buttons, null when it's closed without choosing (Back, Escape) */
 let askDone = null;
 function ask(msg, ok, no, extra) {
-  /* a question already open is answered "no" first, or whatever waits for it would wait forever */
-  if (typeof askDone === 'function') askDone(false);
+  /* a question already open is closed first, or whatever waits for it would wait forever */
+  if (typeof askDone === 'function') askDone(null);
   return new Promise((res) => {
     $('askmsg').textContent = msg;
     /* something more under the question (a few switches, pictures): a function that returns it */
@@ -195,6 +196,19 @@ async function driveBackup(quiet) {
     if (!quiet) toast('☁️ ' + L('Saving to Google Drive…'));
     const f = await gFind(),
       body = backupJson();
+    /* a phone that isn't backing up yet, or an empty shelf: never over a good backup without asking */
+    if (f && !quiet && (!driveOn() || !books.length)) {
+      const back = await ask(
+        L('Your Google Drive already has a backup. Bring it back here, or replace it with this shelf?'),
+        L('Restore from Drive'),
+        L('Replace it'),
+      );
+      if (back === null) return false;
+      if (back) {
+        await driveRestore();
+        return false;
+      }
+    }
     if (f)
       await gApi(`https://www.googleapis.com/upload/drive/v3/files/${f.id}?uploadType=media`, {
         method: 'PATCH',
@@ -233,10 +247,11 @@ async function driveRestore() {
       return;
     }
     const text = await (await gApi(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`)).text();
-    try {
-      localStorage.setItem(GDK, '1');
-    } catch (e) {}
-    await importFile(new File([text], 'backup.json', { type: 'application/json' }));
+    /* backups start from here only once the copy is in: declined, this shelf must not be saved over it */
+    if (await importFile(new File([text], 'backup.json', { type: 'application/json' })))
+      try {
+        localStorage.setItem(GDK, '1');
+      } catch (e) {}
   } catch (e) {
     toast(L('Couldn’t reach your Google Drive. Check your connection and try again.'));
   }
@@ -247,29 +262,22 @@ async function driveMenu() {
     return;
   }
   gisLoad().catch(() => {});
-  if (!driveOn()) {
-    if (
-      await ask(
+  const go = driveOn()
+    ? await ask(
+        L('Google Drive backup is on. Back up now, or replace this shelf with the copy in your Drive?'),
+        L('Back up now'),
+        L('Restore from Drive'),
+        autoBkBox,
+      )
+    : await ask(
         L(
           'Save a copy of your library in your own Google Drive? Only this app can see the file. You can also restore it on a new phone.',
         ),
         L('Connect'),
         L('Restore from Drive'),
-      )
-    )
-      driveBackup();
-    else driveRestore();
-    return;
-  }
-  if (
-    await ask(
-      L('Google Drive backup is on. Back up now, or replace this shelf with the copy in your Drive?'),
-      L('Back up now'),
-      L('Restore from Drive'),
-      autoBkBox,
-    )
-  )
-    driveBackup();
+      );
+  if (go === null) return;
+  if (go) driveBackup();
   else driveRestore();
 }
 /* ---------- share my shelf: a read-only copy in the owner's Drive that anyone with the link can open (books, shelves, ratings; never notes or quotes) ---------- */
@@ -393,7 +401,8 @@ async function shareUpload() {
       });
       return id;
     } catch (e) {
-      if (e.message === 'auth') throw e;
+      /* only a file that is gone is made again: a new file means a new link, and friends would keep the old one */
+      if (e.message !== 'http 404') throw e;
       id = '';
     }
   }
@@ -441,16 +450,16 @@ async function shareMenu() {
   }
   gisLoad().catch(() => {});
   if (shareId()) {
-    if (
-      await ask(
-        L(
-          'Your shelf is shared. Anyone with the link sees your books, covers and ratings. Send the link again, or stop sharing?',
-        ),
-        L('Send link'),
-        L('Stop sharing'),
-        shareOptsBox,
-      )
-    ) {
+    const go = await ask(
+      L(
+        'Your shelf is shared. Anyone with the link sees your books, covers and ratings. Send the link again, or stop sharing?',
+      ),
+      L('Send link'),
+      L('Stop sharing'),
+      shareOptsBox,
+    );
+    if (go === null) return;
+    if (go) {
       try {
         await shareUpload();
         sendShelfLink(shareId());
@@ -1316,16 +1325,16 @@ async function pairMenu() {
   }
   gisLoad().catch(() => {});
   if (paired()) {
-    if (
-      await ask(
-        L(
-          'Paired with {n}. Their side of the room is behind you: swipe past your Stats or your Goals. Send your pairing link again, or unpair?',
-          { n: pName() || L('your partner') },
-        ),
-        L('Send link'),
-        L('Unpair'),
-      )
-    ) {
+    const go = await ask(
+      L(
+        'Paired with {n}. Their side of the room is behind you: swipe past your Stats or your Goals. Send your pairing link again, or unpair?',
+        { n: pName() || L('your partner') },
+      ),
+      L('Send link'),
+      L('Unpair'),
+    );
+    if (go === null) return;
+    if (go) {
       pairSend();
       return;
     }

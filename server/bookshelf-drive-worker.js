@@ -206,25 +206,42 @@ async function unseal(sealed, secret) {
   }
 }
 
-/* ---- hearts leaderboard: one list in KV, for a few hundred people at most.
+/* ---- hearts leaderboard: one KV entry per person ("lb:" + id, the row kept as its metadata), so two people saving
+   at the same moment never undo each other.
+   shortcut: Cloudflare's free plan allows 1000 listings a day, one per visit here; keep a cached list if it gets close.
    A heart count can only grow by so much a day (an active reader earns several hundred on a busy day), so a faked jump is
    cut down to what was possible since the last time. ---- */
 const PER_DAY = 5000,
   FIRST_MAX = 20000;
 const BAD =
   /(fuck|shit|bitch|cunt|dick|cock|pussy|nigg|fag|whore|slut|rape|nazi|hitler|putain|salope|pute|connard|connasse|enculé|encule|tabarn|câlisse|calisse|ostie|criss|merde|pd\b)/i;
+const putRow = (kv, { id, ...row }) => kv.put('lb:' + id, '', { metadata: row });
+async function rows(kv) {
+  /* the single list used before: each person gets their own entry, once */
+  const old = await kv.get('board');
+  if (old) {
+    await Promise.all(JSON.parse(old).map((x) => putRow(kv, x)));
+    await kv.delete('board');
+    return JSON.parse(old);
+  }
+  const list = [];
+  let cursor;
+  do {
+    const page = await kv.list({ prefix: 'lb:', cursor });
+    page.keys.forEach((k) => list.push({ id: k.name.slice(3), ...k.metadata }));
+    cursor = page.list_complete ? null : page.cursor;
+  } while (cursor);
+  return list;
+}
 async function board(kv, b) {
   const id = typeof b.id === 'string' && /^[a-z0-9]{24,40}$/.test(b.id) ? b.id : null;
-  let list = [];
-  try {
-    list = JSON.parse((await kv.get('board')) || '[]');
-  } catch (e) {}
+  const list = (await rows(kv)).sort((a, c) => c.h - a.h);
   const now = Date.now(),
     i = id ? list.findIndex((x) => x.id === id) : -1;
   let error = null;
   if (id && b.join === false && i >= 0) {
     list.splice(i, 1);
-    await kv.put('board', JSON.stringify(list));
+    await kv.delete('lb:' + id);
   } else if (id && b.join) {
     const name = String(b.name || '')
       .replace(/\s+/g, ' ')
@@ -248,8 +265,7 @@ async function board(kv, b) {
       if (i >= 0) list[i] = row;
       else list.push(row);
       list.sort((a, c) => c.h - a.h);
-      if (list.length > 2000) list.length = 2000;
-      await kv.put('board', JSON.stringify(list));
+      await putRow(kv, row);
     }
   }
   const at = id ? list.findIndex((x) => x.id === id) : -1,
