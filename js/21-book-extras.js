@@ -332,6 +332,7 @@
     if (e) e.p = p;
     else j.push({ d: t, p, t: '' });
   };
+  window.logPage = logPage; /* js/66 moves the page too */
   {
     const sb = saveBook;
     saveBook = function () {

@@ -126,8 +126,9 @@ async function spiritHatch() {
 /* ---------- "What's new" card: shown once after an important update (people who just installed don't get it).
    For the next important update: give NEWS a new id and new lines (and add their translations to the files in i18n/). ---------- */
 const NEWS = {
-  id: '2026-12-25c',
+  id: '2027-01-01a',
   items: [
+    '🎧 Listening to the audiobook in another app? Open the book, tap “From the audiobook”, and say how far you are: it finds about which page that is.',
     '🏠 Move the furniture: put the bed, the bowls, the crate and the armchair on the Goals or Stats wall, in Customize › Furniture. Your animal eats and naps there.',
     '🔎 The search box finds more than books: type “lamp”, “backup” or “language” and it takes you there.',
     '💞 Your year together: open “Your year in books” to see the year you and your partner read, side by side.',

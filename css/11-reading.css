@@ -186,3 +186,39 @@ body.decoedit :is(.petbed, .armchair, #bowls, #dnfcase) {
 .wallfloor .petbed.front.out {
   z-index: 5;
 }
+
+/* ---------- where you are in the audiobook (js/66-audiobook-place.js) ---------- */
+.apbtn {
+  display: block;
+  width: fit-content;
+  margin: 10px auto 0;
+}
+.apbox {
+  display: grid;
+  gap: 12px;
+}
+.apbox [hidden] {
+  display: none;
+}
+.aprow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.aplab {
+  flex: 1 1 100%;
+  color: var(--muted);
+}
+.aprow input {
+  width: 84px;
+}
+.apbox .qbtn[aria-pressed='true'] {
+  border-color: var(--accent);
+  font-weight: 700;
+}
+.apout {
+  min-height: 1.5em;
+  margin: 0;
+  font-weight: 700;
+}
